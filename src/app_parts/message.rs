@@ -368,6 +368,8 @@ pub(crate) enum Message {
     /// Set the real logical-pixel terminal font size from the bounded stepper.
     SetFontSizePx(i32),
     LocalProfile(crate::local_profiles::ProfileAction),
+    /// Phone: a two-finger pinch on the terminal sets the text size
+    Pinch(enzui_widgets::pinch::PinchEvent),
     /// Select the cursor shape painted by the terminal grid.
     SetCursorStyle(String),
     /// Scrollback size — now a live writer. The stepper in the

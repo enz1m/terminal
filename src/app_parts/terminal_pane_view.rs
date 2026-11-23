@@ -97,6 +97,12 @@ impl App {
             self.pane_inset(pane.alt_screen),
             sync,
         );
+        // a phone: two fingers set the text size
+        let grid = if enzui_widgets::phone::is_phone() {
+            enzui_widgets::pinch::enz_pinch_area(grid, Message::Pinch)
+        } else {
+            grid
+        };
         // Wheel/drag callbacks are wired only on the focused leaf, so an
         // unfocused leaf's scrollbar chrome is inert.
         let cell_height = geom.cell_height;

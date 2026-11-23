@@ -91,6 +91,12 @@ impl App {
         // row-blind and the reducer still consumes the row-typed messages
         // `ScrollTranscriptToRow` / `TranscriptWheel`.
         let cell_height = geom.cell_height;
+        // a phone: two fingers set the text size
+        let grid = if enzui_widgets::phone::is_phone() {
+            enzui_widgets::pinch::enz_pinch_area(grid, Message::Pinch)
+        } else {
+            grid
+        };
         let chrome: Element<'_, Message> = enz_offset_scrollbar(grid)
             .content_len(scroll_geom.content_height())
             .viewport_len(scroll_geom.viewport_height())

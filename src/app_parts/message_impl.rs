@@ -106,6 +106,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::SetColorScheme(..) => "SetColorScheme",
             Self::SetFontSizePx(..) => "SetFontSizePx",
             Self::LocalProfile(..) => "LocalProfile",
+            Self::Pinch(..) => "Pinch",
             Self::SetCursorStyle(..) => "SetCursorStyle",
             Self::SetScrollback(..) => "SetScrollback",
             Self::OpenSshManager => "OpenSshManager",

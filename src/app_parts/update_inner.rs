@@ -358,6 +358,7 @@ impl App {
             Message::SetColorScheme(id) => return self.reduce20_set_color_scheme_2(id),
             Message::SetFontSizePx(px) => return self.reduce20_set_font_size_px_3(px),
             Message::LocalProfile(action) => return self.change_local_profile(action),
+            Message::Pinch(event) => return self.reduce20_pinch(event),
             Message::SetCursorStyle(style) => return self.reduce20_set_cursor_style_4(style),
             Message::SetScrollback(n) => return self.reduce20_set_scrollback_5(n),
 
