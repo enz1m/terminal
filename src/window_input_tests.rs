@@ -321,7 +321,9 @@ fn split_and_new_tab_hand_the_keyboard_to_the_new_pane() {
         "a later Space reaches the pane, not the split button"
     );
 
-    ui.operate(&mut operation::focusable::focus_next());
+    ui.operate(&mut operation::focusable::focus(
+        crate::focus_ids::new_local_titlebar_id(true),
+    ));
     assert!(focused_bounds(&mut ui).is_some());
     for (owner, mut release) in command_focus_releases(&mut fixture.app, Message::NewLocal) {
         assert_eq!(owner, window);
