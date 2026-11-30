@@ -171,6 +171,8 @@ mod message_impl;
 mod mouse_cells;
 #[path = "app_parts/orphan_query.rs"]
 mod orphan_query;
+#[path = "app_parts/phone.rs"]
+mod phone_reduce;
 #[path = "app_parts/pty_bytes.rs"]
 mod pty_bytes;
 #[path = "app_parts/pty_drain.rs"]
