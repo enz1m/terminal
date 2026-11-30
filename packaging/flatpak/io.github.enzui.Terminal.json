@@ -2,7 +2,7 @@
   "app-id": "io.github.enzui.Terminal",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
-  "runtime-version": "26.08",
+  "runtime-version": "25.08",
   "sdk": "org.freedesktop.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
@@ -54,8 +54,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.4/terminal-cargo-vendor-0.1.4.tar.xz",
-          "sha256": "2d56c00a835e12edb40e11c23f63cfb43a3e40ad17e91c4225c858b902e11b3f",
+          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.5/terminal-cargo-vendor-0.1.5.tar.xz",
+          "sha256": "67f6e0dd2092e0ea68863aa9b32692a5b51043e38837b4f26432fd5e2eddfc3a",
           "strip-components": 1
         },
         {
