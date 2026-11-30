@@ -201,7 +201,7 @@ impl PtySession {
         scrollback_lines: usize,
     ) -> Result<(Self, LocalCwdResolution), PtyError> {
         let cwd = resolve_local_cwd(requested_cwd);
-        Self::spawn_local_resolved(session_id, cwd, wake, scrollback_lines)
+        Self::spawn_local_resolved(session_id, cwd, wake, scrollback_lines, None)
     }
 
     pub(crate) fn spawn_explicit_directory(
@@ -215,7 +215,22 @@ impl PtySession {
                 "Requested working directory is no longer available.".into(),
             ));
         }
-        Self::spawn_local_resolved(session_id, cwd, wake_bus(), scrollback_lines)
+        Self::spawn_local_resolved(session_id, cwd, wake_bus(), scrollback_lines, None)
+    }
+
+    pub(crate) fn spawn_profile_command(
+        session_id: impl Into<String>,
+        requested_cwd: Option<&str>,
+        scrollback_lines: usize,
+        command: &str,
+    ) -> Result<(Self, LocalCwdResolution), PtyError> {
+        Self::spawn_local_resolved(
+            session_id,
+            resolve_local_cwd(requested_cwd),
+            wake_bus(),
+            scrollback_lines,
+            Some(command),
+        )
     }
 
     fn spawn_local_resolved(
@@ -223,6 +238,7 @@ impl PtySession {
         cwd: LocalCwdResolution,
         wake: &'static WakeBus,
         scrollback_lines: usize,
+        command: Option<&str>,
     ) -> Result<(Self, LocalCwdResolution), PtyError> {
         let pty_system = portable_pty::native_pty_system();
         let pair = pty_system
@@ -234,15 +250,21 @@ impl PtySession {
             })
             .map_err(|err| PtyError::OpenPty(err.to_string()))?;
 
-        let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into());
-        let shell = if std::path::Path::new(&shell).is_absolute() {
-            PathBuf::from(shell)
+        let mut cmd = if let Some(command) = command {
+            let mut custom = CommandBuilder::new("/bin/sh");
+            custom.args(["-c", command]);
+            custom
         } else {
-            resolve_executable(&shell).ok_or_else(|| {
-                PtyError::Spawn("Selected shell executable authority is unavailable.".into())
-            })?
+            let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into());
+            let shell = if std::path::Path::new(&shell).is_absolute() {
+                PathBuf::from(shell)
+            } else {
+                resolve_executable(&shell).ok_or_else(|| {
+                    PtyError::Spawn("Selected shell executable authority is unavailable.".into())
+                })?
+            };
+            CommandBuilder::new(shell)
         };
-        let mut cmd = CommandBuilder::new(shell);
         if let Ok(home) = std::env::var("HOME") {
             cmd.env("HOME", &home);
         }

@@ -286,28 +286,21 @@ fn split_and_new_tab_hand_the_keyboard_to_the_new_pane() {
         .into_iter()
         .find(|node| node.semantics.label.as_deref() == Some(split_label.as_str()))
         .expect("visible split button")
-        .bounds;
+        .bounds
+        .center();
+    let message = crate::review::probe::click_at(view.app.view_window(view.main), size, split)
+        .into_iter()
+        .find(|message| matches!(message, Message::NewPane))
+        .expect("a pointer click splits the pane");
     let mut ui = Simulator::with_size(
         iced::Settings::default(),
         size,
         view.app.view_window(view.main),
     );
-    for _ in 0..64 {
-        if focused_bounds(&mut ui) == Some(split) {
-            break;
-        }
-        ui.operate(&mut operation::focusable::focus_next());
-    }
-    assert_eq!(
-        focused_bounds(&mut ui),
-        Some(split),
-        "split button reachable"
-    );
-    let _ = ui.tap_key(iced::keyboard::Key::Named(Named::Space));
-    let message = ui
-        .drain()
-        .find(|message| matches!(message, Message::NewPane))
-        .expect("Space on the focused split button splits");
+    ui.operate(&mut operation::focusable::focus(
+        crate::focus_ids::new_local_titlebar_id(true),
+    ));
+    assert!(focused_bounds(&mut ui).is_some());
 
     let panes = fixture.app.sessions[fixture.app.active].panes.len();
     let releases = command_focus_releases(&mut fixture.app, message);

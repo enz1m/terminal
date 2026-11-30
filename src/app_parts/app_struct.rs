@@ -67,6 +67,7 @@ pub(crate) struct App {
     /// Selected Settings page and narrow stacked-navigation depth.
     pub(crate) settings_page: String,
     pub(crate) settings_drilled_in: bool,
+    pub(crate) local_profile_draft: crate::local_profiles::LocalProfile,
     /// Controlled shortcut recorder and its last validation/conflict feedback.
     pub(crate) shortcut_armed: Option<String>,
     pub(crate) shortcut_feedback: Option<(String, String)>,

@@ -28,9 +28,14 @@ impl App {
 
     /// Resolves [`Self::terminal_family`] from the current theme.
     pub(crate) fn resolve_terminal_family(&mut self) {
-        self.terminal_font_family = Some(crate::terminal_view::concrete_monospace(
-            crate::terminal_view::theme_monospace(self.enz_theme()),
-        ));
+        let family = self
+            .settings
+            .active_local_profile()
+            .map(|profile| profile.font.trim())
+            .filter(|font| !font.is_empty())
+            .map(str::to_owned)
+            .or_else(|| crate::terminal_view::theme_monospace(self.enz_theme()));
+        self.terminal_font_family = Some(crate::terminal_view::concrete_monospace(family));
     }
 
     pub(crate) fn shortcut_defaults() -> Vec<ShortcutBinding<String>> {

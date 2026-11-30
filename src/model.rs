@@ -430,6 +430,8 @@ pub(crate) struct Settings {
     pub scrollback_lines: i32,
     /// Named colour scheme id.
     pub color_scheme: String,
+    pub local_profiles: Vec<crate::local_profiles::LocalProfile>,
+    pub local_profile: Option<String>,
 }
 
 impl Default for Settings {
@@ -439,11 +441,20 @@ impl Default for Settings {
             cursor_style: "block".into(),
             scrollback_lines: 5000,
             color_scheme: crate::color_scheme::DEFAULT_ID.into(),
+            local_profiles: Vec::new(),
+            local_profile: None,
         }
     }
 }
 
 impl Settings {
+    pub(crate) fn active_local_profile(&self) -> Option<&crate::local_profiles::LocalProfile> {
+        let name = self.local_profile.as_deref()?;
+        self.local_profiles
+            .iter()
+            .find(|profile| profile.name == name)
+    }
+
     /// The bounded pixel value consumed by both grid geometry and PTY sizing.
     pub(crate) fn clamped_font_size_px(&self) -> i32 {
         self.font_size_px.clamp(FONT_SIZE_MIN_PX, FONT_SIZE_MAX_PX)

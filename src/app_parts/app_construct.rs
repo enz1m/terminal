@@ -136,6 +136,7 @@ impl App {
         let session_load_error = persisted_sessions.user_summary();
         let persisted_sessions = persisted_sessions.into_value();
         let settings = persisted.settings;
+        let local_profile_draft = settings.active_local_profile().cloned().unwrap_or_default();
         let shortcuts = EditableShortcutCatalog::from_overrides(
             Self::shortcut_defaults(),
             persisted.shortcut_overrides,
@@ -202,6 +203,7 @@ impl App {
             native_acceptance: native_invalidation::NativeAcceptance::from_env(),
             settings_page: "appearance".into(),
             settings_drilled_in: false,
+            local_profile_draft,
             shortcut_armed: None,
             shortcut_feedback: None,
             nav_split: NavSplitState::new(),

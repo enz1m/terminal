@@ -99,8 +99,15 @@ impl App {
     pub(crate) fn new_local_session(&mut self) -> Task<Message> {
         let cap = self.settings.clamped_scrollback() as usize;
         let explicit = self.launch_directory.is_some();
+        let command = self
+            .settings
+            .active_local_profile()
+            .map(|profile| profile.command.clone())
+            .filter(|command| !command.trim().is_empty() && !explicit);
         self.new_local_session_in_background(move |id, cwd| {
-            if explicit {
+            if let Some(command) = &command {
+                pty::PtySession::spawn_profile_command(id, cwd, cap, command)
+            } else if explicit {
                 pty::PtySession::spawn_explicit_directory(id, cwd, cap)
             } else {
                 pty::PtySession::spawn_shell_at_with_scrollback(id, cwd, cap)
@@ -155,7 +162,15 @@ impl App {
     /// the directory request the spawn resolves.
     fn begin_local_session(&mut self) -> (String, u64, bool, Option<String>) {
         let explicit = self.launch_directory.take();
-        let requested_cwd = explicit.clone().or_else(|| self.active_local_cwd());
+        let requested_cwd = explicit
+            .clone()
+            .or_else(|| {
+                self.settings
+                    .active_local_profile()
+                    .map(|profile| profile.directory.clone())
+                    .filter(|directory| !directory.is_empty())
+            })
+            .or_else(|| self.active_local_cwd());
         // The resolved label replaces this once the spawn has stat'ed it.
         let initial_cwd = placeholder_cwd(requested_cwd.as_deref());
         let pid = self.fresh_pane_id();

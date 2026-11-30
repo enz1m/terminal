@@ -68,6 +68,7 @@ pub(crate) use labels::{
     HISTORY_ROW_PITCH, SIDEBAR_SSH_LABEL, history_viewport_height,
 };
 mod link_open;
+mod local_profiles;
 mod modal_focus;
 mod model;
 mod mouse;

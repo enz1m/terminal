@@ -4,6 +4,7 @@
 use enzui_core::editable_shortcuts::ShortcutOverrides;
 use enzui_core::persist::{InMemoryBackend, Persistable, RawByteLimit, Store, XdgResolver};
 
+use crate::local_profiles::{FIELD_LIMITS, LocalProfile, MAX_PROFILES, PROFILE_TEXT_LIMIT};
 use crate::model::{Settings, SshAuthMode, SshHostRecord};
 
 pub(crate) const FORMAT_ID: &str = "terminal-emulator-settings";
@@ -32,7 +33,10 @@ const MAX_CANONICAL_BODY_BYTES: usize = b"enzui-terminal-settings-v1\n".len()
     + 4 * MAX_SETTING_ID_BYTES
     + MAX_OVERRIDE_BODY_BYTES
     + 2 * MAX_HOST_TEXT_BYTES
-    + MAX_HOSTS * (b"ssh_host\t".len() + 8 + 1 + 5 + 8);
+    + MAX_HOSTS * (b"ssh_host\t".len() + 8 + 1 + 5 + 8)
+    + MAX_PROFILES * (b"local_profile\t\t\t\t\n".len() + 2 * PROFILE_TEXT_LIMIT)
+    + b"active_local_profile\t\n".len()
+    + 2 * FIELD_LIMITS[0];
 const _: () = assert!(MAX_CANONICAL_BODY_BYTES <= MAX_DOCUMENT_BYTES);
 
 #[derive(Clone, Debug, Default)]
@@ -73,6 +77,18 @@ impl AppPreferences {
         }
         crate::ssh_host_ids::validate(&self.ssh_hosts)
             .map_err(|error| error.summary().to_owned())?;
+        let mut profile_names = std::collections::HashSet::new();
+        if self.settings.local_profiles.len() > MAX_PROFILES
+            || self
+                .settings
+                .local_profiles
+                .iter()
+                .any(|profile| !profile.valid() || !profile_names.insert(profile.name.as_str()))
+            || (self.settings.local_profile.is_some()
+                && self.settings.active_local_profile().is_none())
+        {
+            return Err("invalid local terminal profiles".into());
+        }
         let mut host_bytes = 0_usize;
         for host in &self.ssh_hosts {
             let key = match &host.auth {
@@ -129,6 +145,13 @@ impl Persistable for AppPreferences {
         );
         body.push_str(&format!("ssh_host_seq\t{sequence}\n"));
         body.push_str(&overrides);
+        if let Some(name) = &self.settings.local_profile {
+            body.push_str(&format!("active_local_profile\t{}\n", hex(name.as_bytes())));
+        }
+        for profile in &self.settings.local_profiles {
+            let fields = profile.fields().map(|value| hex(value.as_bytes()));
+            body.push_str(&format!("local_profile\t{}\n", fields.join("\t")));
+        }
         for host in &self.ssh_hosts {
             let (auth, key_path) = match &host.auth {
                 SshAuthMode::Password => ("password", ""),
@@ -200,6 +223,28 @@ impl Persistable for AppPreferences {
                     if let Some(id) = unhex(raw) {
                         value.settings.color_scheme = id;
                     }
+                }
+                "active_local_profile" => {
+                    if value.settings.local_profile.is_some() {
+                        return Err("duplicate active local profile".into());
+                    }
+                    value.settings.local_profile =
+                        Some(unhex(raw).ok_or("invalid active local profile")?);
+                }
+                "local_profile" => {
+                    if value.settings.local_profiles.len() >= MAX_PROFILES {
+                        return Err("too many local terminal profiles".into());
+                    }
+                    let fields: Vec<&str> = raw.splitn(5, '\t').collect();
+                    let [name, font, directory, command] = fields.as_slice() else {
+                        return Err("invalid local terminal profile".into());
+                    };
+                    value.settings.local_profiles.push(LocalProfile {
+                        name: unhex(name).ok_or("invalid profile name")?,
+                        font: unhex(font).ok_or("invalid profile font")?,
+                        directory: unhex(directory).ok_or("invalid profile directory")?,
+                        command: unhex(command).ok_or("invalid profile command")?,
+                    });
                 }
                 "override" => {
                     override_lines.push_str(line);

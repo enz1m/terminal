@@ -367,6 +367,7 @@ pub(crate) enum Message {
     SetColorScheme(String),
     /// Set the real logical-pixel terminal font size from the bounded stepper.
     SetFontSizePx(i32),
+    LocalProfile(crate::local_profiles::ProfileAction),
     /// Select the cursor shape painted by the terminal grid.
     SetCursorStyle(String),
     // `SetBackground(String)` removed with the Dark / Darker / Black

@@ -336,9 +336,13 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // `settings_action` is lazy (the message factory runs on press), which
     // also drops the eagerly-constructed `Message` the old row built on
     // every view pass.
-    let appearance_body = column![main_group, appearance_group]
-        .spacing(sp.space7)
-        .width(Length::Fill);
+    let appearance_body = column![
+        main_group,
+        appearance_group,
+        crate::local_profiles::view(app)
+    ]
+    .spacing(sp.space7)
+    .width(Length::Fill);
     // Settings load and save failures are bottom-right notices
     // (`App::preference_notices`), not part of the pane.
 
