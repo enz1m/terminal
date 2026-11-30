@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Righe di scorrimento ({ $arg0 } – { $arg1 })
 app-waiting-for-the-system-keyring-c0cf76 = In attesa del portachiavi di sistema…
 app-e-g-ubuntu-609eda = es. ubuntu
 app-secure-output-removal-is-pending-73c10e = La rimozione sicura dell’output è in sospeso.
+app-close-all-tabs = Chiudere tutte le schede?
+app-close-all-tabs-detail = La chiusura di questa finestra termina le sessioni del terminale.

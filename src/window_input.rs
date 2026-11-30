@@ -362,12 +362,15 @@ impl App {
         }
     }
 
-    pub(crate) fn release_new_local_titlebar_focus(&mut self) -> Task<Message> {
-        let Some(window) = self.main_window else {
+    pub(crate) fn release_command_focus(
+        &mut self,
+        window: Option<iced::window::Id>,
+    ) -> Task<Message> {
+        let Some(window) = window else {
             return Task::none();
         };
         self.claim_terminal_focus(window);
-        crate::focus_ids::release_new_local_titlebar_focus(window)
+        crate::focus_ids::release_command_focus(window)
     }
 
     fn claim_terminal_focus(&mut self, window: iced::window::Id) {

@@ -28,7 +28,7 @@ impl App {
             return Task::none();
         }
         if self.hold_running_close(&message) {
-            return Task::none();
+            return self.paint_running_close();
         }
         if (self.pending_ssh_host_save.is_some() || self.ssh_host_save_uncertain)
             && matches!(
@@ -210,7 +210,7 @@ impl App {
             }
             Message::SelectPrevSession => return self.reduce9_select_prev_session_2(),
             Message::NewLocal => return self.reduce9_new_local_3(),
-            Message::NewLocalFromTitlebar => return self.new_local_from_titlebar(),
+            Message::NewLocalFromTitlebar => return self.new_local_session(),
             Message::PaneSpawned(ticket, pane, outcome) => {
                 if let Some(outcome) = outcome.take() {
                     self.finish_pane_spawn(ticket, &pane, outcome);

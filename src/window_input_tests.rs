@@ -249,6 +249,111 @@ fn titlebar_new_tab_releases_its_focus_without_releasing_find() {
     ));
 }
 
+fn command_focus_releases(
+    app: &mut App,
+    message: Message,
+) -> Vec<(iced::window::Id, Box<dyn iced::advanced::widget::Operation>)> {
+    let task = app.update(message);
+    let mut actions = iced_test::runtime::task::into_stream(task).expect("pane work");
+    let mut releases = Vec::new();
+    while let Some(action) = complete(actions.next()) {
+        match action {
+            Action::WidgetIn { window, operation } => releases.push((window, operation)),
+            Action::Output(message) => dispatch(app, message),
+            _ => {}
+        }
+    }
+    releases
+}
+
+fn focused_bounds<M>(ui: &mut iced_test::Simulator<'_, M>) -> Option<iced::Rectangle> {
+    ui.find(iced_test::selector::is_focused())
+        .ok()
+        .map(|target| target.bounds())
+}
+
+#[test]
+fn split_and_new_tab_hand_the_keyboard_to_the_new_pane() {
+    use iced::advanced::widget::operation;
+    use iced_test::Simulator;
+
+    let view = fixture();
+    let mut fixture = fixture();
+    let window = fixture.main;
+    let size = iced::Size::new(1400.0, 900.0);
+    let split_label = fixture.app.shortcut_label("pane.split-horizontal");
+    let split = crate::review::probe::nodes_of(view.app.view_window(view.main), size)
+        .into_iter()
+        .find(|node| node.semantics.label.as_deref() == Some(split_label.as_str()))
+        .expect("visible split button")
+        .bounds;
+    let mut ui = Simulator::with_size(
+        iced::Settings::default(),
+        size,
+        view.app.view_window(view.main),
+    );
+    for _ in 0..64 {
+        if focused_bounds(&mut ui) == Some(split) {
+            break;
+        }
+        ui.operate(&mut operation::focusable::focus_next());
+    }
+    assert_eq!(
+        focused_bounds(&mut ui),
+        Some(split),
+        "split button reachable"
+    );
+    let _ = ui.tap_key(iced::keyboard::Key::Named(Named::Space));
+    let message = ui
+        .drain()
+        .find(|message| matches!(message, Message::NewPane))
+        .expect("Space on the focused split button splits");
+
+    let panes = fixture.app.sessions[fixture.app.active].panes.len();
+    let releases = command_focus_releases(&mut fixture.app, message);
+    assert_eq!(
+        fixture.app.sessions[fixture.app.active].panes.len(),
+        panes + 1
+    );
+    assert!(!releases.is_empty(), "the split hands focus back");
+    for (owner, mut release) in releases {
+        assert_eq!(owner, window);
+        ui.operate(release.as_mut());
+    }
+    assert_eq!(focused_bounds(&mut ui), None);
+    let _ = ui.tap_key(iced::keyboard::Key::Named(Named::Space));
+    assert!(
+        !ui.drain()
+            .any(|message| matches!(message, Message::NewPane)),
+        "a later Space reaches the pane, not the split button"
+    );
+
+    ui.operate(&mut operation::focusable::focus_next());
+    assert!(focused_bounds(&mut ui).is_some());
+    for (owner, mut release) in command_focus_releases(&mut fixture.app, Message::NewLocal) {
+        assert_eq!(owner, window);
+        ui.operate(release.as_mut());
+    }
+    assert_eq!(
+        focused_bounds(&mut ui),
+        None,
+        "a new tab also takes the keyboard"
+    );
+
+    let releases = command_focus_releases(
+        &mut fixture.app,
+        Message::DetachedSplitPane {
+            window: fixture.detached,
+            pane: fixture.b.clone(),
+            direction: crate::pane_layout::SplitDirection::Vertical,
+        },
+    );
+    assert!(
+        releases.iter().any(|(owner, _)| *owner == fixture.detached),
+        "a detached split hands the keyboard to its own window"
+    );
+}
+
 fn origin(f: &Fixture) -> OperationOrigin {
     f.app.input_origin(&f.session, &f.b).unwrap()
 }

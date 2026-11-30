@@ -257,6 +257,35 @@ fn closing_a_tab_with_a_running_command_asks_first() {
 }
 
 #[test]
+fn closing_a_window_with_two_tabs_waits_for_confirmation() {
+    use enzui_core::modal::DismissCause;
+    use enzui_widgets::confirm_dialog::ConfirmDialogEvent;
+
+    let mut app = App::session_fixture();
+    let window = iced::window::Id::unique();
+    app.main_window = Some(window);
+    app.windows.opened_primary(window);
+    let (task, _pid, held) = open_held_tab(&mut app, pty::PtySession::spawn_shell_at);
+    held.release.send(()).expect("release the spawn");
+    app.settle_for_test(task);
+
+    let before = app.sessions.len();
+    let _ = app.update(Message::CloseRequested(window));
+    assert_eq!(
+        app.pending_running_close
+            .as_ref()
+            .and_then(|close| close.window),
+        Some(window)
+    );
+    let _ = app.update(Message::RunningCloseEvent(ConfirmDialogEvent::Resolved(
+        DismissCause::Escape,
+    )));
+    assert!(app.windows.is_open(window));
+    assert_eq!(app.sessions.len(), before);
+    assert!(app.pending_running_close.is_none());
+}
+
+#[test]
 fn shell_exit_reports_status_beside_output_and_hides_the_cursor() {
     let mut app = App::session_fixture();
     let id = app.active_pane_id().unwrap();

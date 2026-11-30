@@ -122,6 +122,8 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Close find", "app-close-find-eb903c"),
     ("Close focused pane", "app-close-focused-pane-b4106d"),
     ("Close pane", "app-close-pane-7fa0f9"),
+    ("Close all tabs?", "app-close-all-tabs"),
+    ("Closing this window ends its terminal sessions.", "app-close-all-tabs-detail"),
     ("Close running command?", "app-close-running-command-5b66b3"),
     ("Close selected pane", "app-close-selected-pane-14ca42"),
     ("Close session", "app-close-session-e50336"),

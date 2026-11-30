@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Zeilen im Rückscrollpuffer ({ $arg0 }–{ $arg1 }
 app-waiting-for-the-system-keyring-c0cf76 = Warten auf den Systemschlüsselbund …
 app-e-g-ubuntu-609eda = z. B. ubuntu
 app-secure-output-removal-is-pending-73c10e = Das sichere Entfernen der Ausgabe steht noch aus.
+app-close-all-tabs = Alle Tabs schließen?
+app-close-all-tabs-detail = Beim Schließen dieses Fensters werden seine Terminalsitzungen beendet.

@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Regels in schuifbuffer ({ $arg0 } – { $arg1 })
 app-waiting-for-the-system-keyring-c0cf76 = Wachten op de systeemsleutelbos…
 app-e-g-ubuntu-609eda = bijv. ubuntu
 app-secure-output-removal-is-pending-73c10e = Beveiligde uitvoer wordt nog verwijderd.
+app-close-all-tabs = Alle tabbladen sluiten?
+app-close-all-tabs-detail = Als je dit venster sluit, eindigen de terminalsessies.

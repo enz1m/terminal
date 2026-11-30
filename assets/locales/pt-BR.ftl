@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Linhas de rolagem ({ $arg0 } – { $arg1 })
 app-waiting-for-the-system-keyring-c0cf76 = Aguardando o chaveiro do sistema…
 app-e-g-ubuntu-609eda = ex.: ubuntu
 app-secure-output-removal-is-pending-73c10e = A remoção segura da saída está pendente.
+app-close-all-tabs = Fechar todas as abas?
+app-close-all-tabs-detail = Fechar esta janela encerra suas sessões do terminal.

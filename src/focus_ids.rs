@@ -18,17 +18,19 @@ pub(crate) fn new_local_titlebar_id(in_sidebar: bool) -> Id {
     }
 }
 
-pub(crate) fn release_new_local_titlebar_focus(window: iced::window::Id) -> Task<Message> {
-    struct ReleaseNewLocal([Id; 2]);
+/// Unfocuses every chrome control in `window` except the find field, so the
+/// pane a split or new tab just opened receives the next key.
+pub(crate) fn release_command_focus(window: iced::window::Id) -> Task<Message> {
+    struct ReleaseCommandFocus(Id);
 
-    impl Operation for ReleaseNewLocal {
+    impl Operation for ReleaseCommandFocus {
         fn focusable(
             &mut self,
             id: Option<&Id>,
             _bounds: iced::Rectangle,
             state: &mut dyn Focusable,
         ) {
-            if id.is_some_and(|id| self.0.contains(id)) {
+            if id != Some(&self.0) && state.is_focused() {
                 state.unfocus();
             }
         }
@@ -38,10 +40,10 @@ pub(crate) fn release_new_local_titlebar_focus(window: iced::window::Id) -> Task
         }
     }
 
-    // A newer focus operation may already have reached another control.
+    // A find started after the command keeps its field.
     enzui_core::app_runtime::window_operation_task(
         window,
-        ReleaseNewLocal([new_local_titlebar_id(false), new_local_titlebar_id(true)]),
+        ReleaseCommandFocus(crate::find_field_id()),
     )
 }
 

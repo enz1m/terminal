@@ -162,7 +162,7 @@ impl App {
             return self.close_dependent_window(window);
         }
         if self.hold_running_close(&Message::CloseRequested(window)) {
-            return iced::Task::none();
+            return self.paint_running_close();
         }
         if self.close_terminates(window) {
             self.drain_ptys();

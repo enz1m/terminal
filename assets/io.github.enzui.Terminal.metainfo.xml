@@ -38,6 +38,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.7" date="2026-11-30">
+      <description><p>Typing goes to the new pane after a split or new tab, and closing asks before ending running commands.</p></description>
+    </release>
     <release version="0.1.6" date="2026-11-30">
       <description><p>Improved drag-and-drop cancellation.</p></description>
     </release>

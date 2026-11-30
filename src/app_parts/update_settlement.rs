@@ -15,6 +15,14 @@ impl App {
             return Task::none();
         }
         let takes_terminal_focus = matches!(message, Message::GridCellPressed(_));
+        let opens_pane_in = match &message {
+            Message::NewLocal
+            | Message::NewLocalFromTitlebar
+            | Message::NewPane
+            | Message::NewPaneDown => self.main_window,
+            Message::DetachedSplitPane { window, .. } => Some(*window),
+            _ => None,
+        };
         let before_focus = self.sync_standard_modal_focus();
         let task = Task::batch([before_focus, self.update_inner(message)]);
         self.reconcile_operation_origins();
@@ -44,6 +52,8 @@ impl App {
         // here. See `terminal_press_releases_chrome_focus`.
         let task = if takes_terminal_focus {
             Task::batch([self.release_input_focus(), task])
+        } else if opens_pane_in.is_some() {
+            Task::batch([self.release_command_focus(opens_pane_in), task])
         } else {
             task
         };

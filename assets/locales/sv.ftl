@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Rader i rullningshistoriken ({ $arg0 } – { $arg1
 app-waiting-for-the-system-keyring-c0cf76 = Väntar på systemets nyckelring…
 app-e-g-ubuntu-609eda = t.ex. ubuntu
 app-secure-output-removal-is-pending-73c10e = Säker borttagning av utdata väntar.
+app-close-all-tabs = Stäng alla flikar?
+app-close-all-tabs-detail = Om du stänger fönstret avslutas dess terminalsessioner.

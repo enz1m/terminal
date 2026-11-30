@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Megőrzött kimeneti sorok ({ $arg0 }–{ $arg1 })
 app-waiting-for-the-system-keyring-c0cf76 = Várakozás a rendszer kulcstartójára…
 app-e-g-ubuntu-609eda = pl. ubuntu
 app-secure-output-removal-is-pending-73c10e = A kimenet biztonságos eltávolítása folyamatban van.
+app-close-all-tabs = Bezárod az összes lapot?
+app-close-all-tabs-detail = Az ablak bezárása befejezi a terminál munkameneteit.

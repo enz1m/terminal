@@ -3,9 +3,11 @@
 use super::*;
 
 const RUNNING_CLOSE_TITLE: &str = "Close running command?";
+const TABS_CLOSE_TITLE: &str = "Close all tabs?";
+const TABS_CLOSE_BODY: &str = "Closing this window ends its terminal sessions.";
 const RUNNING_CLOSE_BODY: &str = "Closing ends the command running in this terminal. Programs started with nohup, setsid or disown keep running.";
 
-/// A close request held until the user confirms ending its running work.
+/// A close request held for confirmation.
 #[derive(Debug, Clone)]
 pub(crate) struct PendingRunningClose {
     /// The window that shows the confirmation.
@@ -14,6 +16,7 @@ pub(crate) struct PendingRunningClose {
     /// whichever is active.
     active: Option<(String, Option<String>)>,
     retry: Message,
+    running: bool,
 }
 
 impl App {
@@ -68,14 +71,19 @@ impl App {
             ),
             _ => return false,
         };
-        if running {
+        let multiple_tabs = matches!(message, Message::CloseRequested(window)
+            if self.windows.is_open(*window)
+                && self.close_terminates(*window)
+                && self.sessions.iter().filter(|session| !session.detached).take(2).count() > 1);
+        if running || multiple_tabs {
             self.pending_running_close = Some(PendingRunningClose {
                 window,
                 active: target,
                 retry: message.clone(),
+                running,
             });
         }
-        running
+        running || multiple_tabs
     }
 
     /// Whether closing `window` now would end a running command.
@@ -114,6 +122,13 @@ impl App {
         self.ptys
             .get(&pane.id)
             .is_some_and(|pty| pane.status == SessionStatus::Running || pty.has_foreground_job())
+    }
+
+    pub(crate) fn paint_running_close(&self) -> Task<Message> {
+        self.pending_running_close
+            .as_ref()
+            .and_then(|pending| pending.window)
+            .map_or_else(Task::none, iced::window::invalidate_only)
     }
 
     pub(crate) fn running_close_event(&mut self, event: ConfirmDialogEvent) -> Task<Message> {
@@ -165,10 +180,15 @@ impl App {
     ) -> Option<Element<'_, Message>> {
         let pending = self.pending_running_close.as_ref()?;
         (pending.window == window).then(|| {
+            let (title, detail) = if pending.running {
+                (RUNNING_CLOSE_TITLE, RUNNING_CLOSE_BODY)
+            } else {
+                (TABS_CLOSE_TITLE, TABS_CLOSE_BODY)
+            };
             self.confirm_overlay(
                 &self.running_close_confirm_state,
-                crate::i18n::label(RUNNING_CLOSE_TITLE),
-                crate::i18n::label(RUNNING_CLOSE_BODY),
+                crate::i18n::label(title),
+                crate::i18n::label(detail),
                 crate::i18n::label("Close"),
                 Message::RunningCloseEvent,
             )

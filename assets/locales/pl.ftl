@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Wiersze historii przewijania ({ $arg0 }–{ $arg1 
 app-waiting-for-the-system-keyring-c0cf76 = Oczekiwanie na systemowy pęk kluczy…
 app-e-g-ubuntu-609eda = np. ubuntu
 app-secure-output-removal-is-pending-73c10e = Trwa bezpieczne usuwanie danych wyjściowych.
+app-close-all-tabs = Zamknąć wszystkie karty?
+app-close-all-tabs-detail = Zamknięcie tego okna zakończy jego sesje terminala.

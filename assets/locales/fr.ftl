@@ -304,3 +304,5 @@ app-scrollback-lines-84bdec = Lignes d’historique ({ $arg0 } – { $arg1 })
 app-waiting-for-the-system-keyring-c0cf76 = Attente du trousseau système…
 app-e-g-ubuntu-609eda = p. ex. ubuntu
 app-secure-output-removal-is-pending-73c10e = La suppression de la sortie sécurisée est en attente.
+app-close-all-tabs = Fermer tous les onglets ?
+app-close-all-tabs-detail = La fermeture de cette fenêtre termine ses sessions de terminal.
