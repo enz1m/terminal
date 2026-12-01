@@ -40,7 +40,7 @@ serde_json = { version = "1", optional = true }
 
 portable-pty = "0.9"
 termwiz = { version = "0.23", default-features = false }
-alacritty_terminal = { git = "https://github.com/enz1m/enzim-alacritty.git", rev = "669bf5c7de1d145dbb6e16fe5e6816914572ff4e", default-features = false }
+alacritty_terminal = { git = "https://github.com/enz1m/enzim-alacritty.git", rev = "8e2041202432ea38bb32e9e476243b78433d0495", default-features = false }
 unicode-width = "0.2"
 memchr = "2"
 rustix = { version = "1.1", features = ["fs", "process", "rand"] }

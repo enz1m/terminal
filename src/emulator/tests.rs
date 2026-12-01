@@ -320,3 +320,30 @@ fn a_retired_live_write_cannot_replace_the_new_view() {
     stale.apply();
     assert_eq!(view.read(|screen| screen.row_text(0)), "new");
 }
+
+/// PTY reads can end inside a UTF-8 character. Whatever byte the stream is
+/// split at, the screen shows what the whole stream shows.
+///
+/// Sabotage: pin a VTE without upstream 80d9877; the splits after a lead
+/// byte drop the next character or print C1 controls.
+#[test]
+fn output_split_inside_utf8_characters_renders_as_whole_output() {
+    let stream = "ascii run past eight \u{17A}d\u{17A}b\u{142}o \u{1F600}\u{1F44D}\u{1F3FD} \u{6C34}\u{672C}\u{85}after c1 \x1b[31m\u{4E2D}\x1b[0m end"
+        .as_bytes();
+    let whole = {
+        let mut s = screen(4, 40);
+        s.process(stream);
+        s.project("t")
+    };
+    for split in 1..stream.len() {
+        let mut s = screen(4, 40);
+        let (head, tail) = stream.split_at(split);
+        s.process(head);
+        s.process(tail);
+        let rows = s.project("t");
+        assert_eq!(rows.len(), whole.len(), "split at byte {split}");
+        for (r, (got, want)) in rows.iter().zip(whole.iter()).enumerate() {
+            assert_eq!(**got, **want, "split at byte {split}, row {r}");
+        }
+    }
+}
