@@ -38,6 +38,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.8" date="2026-12-01">
+      <description><p>Show characters correctly when their bytes arrive in separate reads, and update the text rendering and graphics stack.</p></description>
+    </release>
     <release version="0.1.7" date="2026-11-30">
       <description><p>Typing goes to the new pane after a split or new tab, and closing asks before ending running commands.</p></description>
     </release>
