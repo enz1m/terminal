@@ -569,13 +569,13 @@ impl Screen {
             let cells = row.map_or_else(Vec::new, |row| row.0.cells.view_row(cols));
             changed.push((y as u16, cells));
         }
-        for r in 0..rows {
+        for (r, printed) in live.printed.iter_mut().enumerate() {
             let cells = &self.term.grid()[Line(r as i32)][Column(0)..];
             let print = fingerprint(cells);
-            if live.printed[r] == print {
+            if *printed == print {
                 continue;
             }
-            live.printed[r] = print;
+            *printed = print;
             changed.push((above + r as u16, project::live_row(cells, cols)));
         }
         let point = self.term.grid().cursor.point;
