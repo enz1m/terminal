@@ -29,6 +29,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.11" date="2026-12-02">
+      <description><p>Open a separate terminal with the New Window action. The Flatpak follows your system theme.</p></description>
+    </release>
     <release version="0.1.10" date="2026-12-02">
       <description><p>Scroll the terminal by touch and use taps and long presses as clicks. Fix mouse release reporting for programs that use legacy terminal mouse support.</p></description>
     </release>
