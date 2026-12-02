@@ -27,7 +27,7 @@ use crate::model::TranscriptRow;
 
 pub(crate) fn grapheme_columns(
     cells: &[crate::model::TranscriptCell],
-) -> impl Iterator<Item = (std::ops::Range<usize>, &str)> {
+) -> impl Iterator<Item = (std::ops::Range<usize>, &str)> + Clone {
     let mut col = 0;
     std::iter::from_fn(move || {
         let text = cells.get(col)?.text.as_str();

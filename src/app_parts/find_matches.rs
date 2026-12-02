@@ -6,19 +6,8 @@ impl App {
     /// Resolve the pane's [`FindState`] hits to cell-space highlights against
     /// the visible window `[win_start, win_end)`.
     ///
-    /// The stored [`model::FindMatch`] is `(row, col, len)` in **byte offsets**
-    /// against the row's flattened `text` string; the grid iterates
-    /// `TranscriptRow::cells`, which is **cell-indexed**. Bytes and cells
-    /// diverge whenever a cell holds a multi-byte grapheme, so this walks the
-    /// row's cells once per hit — accumulating `cell.text.as_str().len()` — to
-    /// map the byte range to `[start_cell, end_cell)`. A pure translation, no
-    /// paint, no theme touch: the grid owns colour.
-    ///
-    /// Two clips: hits whose row falls outside the window are dropped, and hits
-    /// whose row is inside are remapped from transcript index to the grid's
-    /// `row_index = transcript_row - win_start`. The single active hit (per
-    /// [`FindState::active_match`], keyed rather than indexed) is flagged so
-    /// the grid paints it distinctly from the rest.
+    /// Hits are byte ranges in a row's text while the grid is cell-indexed, so
+    /// each visible row's graphemes are walked once to convert them.
     pub(crate) fn find_matches_for_window(
         &self,
         pane: &model::Pane,
@@ -37,48 +26,103 @@ impl App {
         win_start: usize,
         win_end: usize,
     ) -> Vec<grid_view::MatchHighlight> {
-        if !find.open || find.matches.is_empty() {
+        if !find.open || find.matches.is_empty() || win_start >= win_end {
             return Vec::new();
         }
-        // Compare stable keys so streamed output cannot shift the active match away from its content.
-        let active_match = find.active_match().cloned();
-        let mut out: Vec<grid_view::MatchHighlight> = Vec::new();
-        for hit in &find.matches {
-            if hit.row < win_start || hit.row >= win_end {
-                continue;
-            }
-            let Some(line) = pane.transcript.get(hit.row) else {
+        let active = find.active_match();
+        let start = find.matches.partition_point(|hit| hit.row < win_start);
+        let end = find.matches.partition_point(|hit| hit.row < win_end);
+        let mut out = Vec::new();
+        for hits in find.matches[start..end].chunk_by(|a, b| a.row == b.row) {
+            let row = hits[0].row;
+            let Some(line) = pane.transcript.get(row) else {
                 continue;
             };
-            let hit_end_byte = hit.col.saturating_add(hit.len);
-            let mut acc_bytes = 0usize;
-            let mut start_cell = None;
+            let cells = selection::grapheme_columns(&line.cells)
+                .scan(0usize, |offset, (cols, text)| {
+                    let start_byte = *offset;
+                    *offset = offset.saturating_add(text.len());
+                    Some((cols, start_byte..*offset))
+                })
+                .peekable();
+            // Hits are ordered by row and column and share one byte length, so
+            // both cursors only move forward.
+            let mut starts = cells.clone();
+            let mut ends = cells;
             let mut end_cell = 0;
-            for (cols, text) in selection::grapheme_columns(&line.cells) {
-                if acc_bytes >= hit_end_byte {
+            for hit in hits {
+                let hit_end_byte = hit.col.saturating_add(hit.len);
+                while starts.peek().is_some_and(|(_, bytes)| bytes.end <= hit.col) {
+                    starts.next();
+                }
+                let Some((cols, _)) = starts.peek() else {
                     break;
+                };
+                let start_cell = cols.start;
+                while ends
+                    .peek()
+                    .is_some_and(|(_, bytes)| bytes.start < hit_end_byte)
+                {
+                    end_cell = ends.next().expect("peeked cell").0.end;
                 }
-                let end_byte = acc_bytes.saturating_add(text.len());
-                if end_byte > hit.col {
-                    start_cell.get_or_insert(cols.start);
-                    end_cell = cols.end;
+                if end_cell > start_cell {
+                    out.push(grid_view::MatchHighlight {
+                        row: row - win_start,
+                        start_cell,
+                        end_cell,
+                        active: active == Some(hit),
+                    });
                 }
-                acc_bytes = end_byte;
             }
-            let Some(start_cell) = start_cell else {
-                continue;
-            };
-            if end_cell <= start_cell {
-                continue;
-            }
-            let active = active_match.as_ref().is_some_and(|m| m == hit);
-            out.push(grid_view::MatchHighlight {
-                row: hit.row - win_start,
-                start_cell,
-                end_cell,
-                active,
-            });
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::grid_view::MatchHighlight;
+
+    #[test]
+    fn clips_rows_and_preserves_overlapping_wide_matches() {
+        let (mut app, _) = App::new(true);
+        let pane = app.active_pane_mut().expect("active pane");
+        pane.transcript = ["aaa", "e\u{301} 界aaa", "aa"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, text)| {
+                TranscriptRow::new(TranscriptLine::monochrome(
+                    index.to_string(),
+                    text,
+                    model::LineTone::Default,
+                    false,
+                ))
+            })
+            .collect();
+        let mut find = FindState::default();
+        find.open();
+        find.set_query("aa".to_owned());
+        find.search(&pane.transcript);
+        find.next_match();
+        find.next_match();
+
+        assert_eq!(
+            App::find_matches_for_state(&find, pane, 1, 2),
+            [
+                MatchHighlight {
+                    row: 0,
+                    start_cell: 4,
+                    end_cell: 6,
+                    active: true
+                },
+                MatchHighlight {
+                    row: 0,
+                    start_cell: 5,
+                    end_cell: 7,
+                    active: false
+                },
+            ]
+        );
     }
 }
