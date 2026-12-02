@@ -53,9 +53,9 @@ pub(crate) struct FindMatch {
     line_fingerprint: u64,
     /// Row index in the pane's current transcript projection.
     pub row: usize,
-    /// Column (byte offset in `TranscriptLine::text`).
+    /// Byte offset in the lowercased row text.
     pub col: usize,
-    /// Length of the match in bytes.
+    /// Match length in lowercased bytes.
     pub len: usize,
 }
 
@@ -152,6 +152,7 @@ impl FindState {
         }
         let mut used = vec![false; old.len()];
         let needle = self.query.to_lowercase();
+        let match_step = needle.chars().next().expect("non-empty query").len_utf8();
         // Deterministic scan counters. Accumulate locally so
         // instrumentation does not add one RefCell borrow to every line in the
         // release benchmark; publish once after the real scan.
@@ -159,27 +160,8 @@ impl FindState {
             searches: 1,
             ..SearchMetrics::default()
         };
-        // The ASCII fast path.
-        //
-        // `search` runs on EVERY keystroke (`Message::FindQueryChanged`), over
-        // the WHOLE transcript. The line loop used to call
-        // `line.text.to_lowercase()` unconditionally, which is one heap
-        // allocation and one full copy **per line per keystroke**: typing an
-        // eight-character query into a 100 000-line scrollback allocated and
-        // freed 800 000 strings whose only purpose was to be searched once.
-        // That is the cost item 6 asked about, and it is invisible in a
-        // wall-clock number on a fast host, which is why it is counted rather
-        // than only timed.
-        //
-        // The fast path applies when the needle is ASCII (already lowercased
-        // above) and the line is ASCII: then case-insensitive matching is
-        // `eq_ignore_ascii_case` on byte windows, needs no owned copy, and —
-        // this is the part that makes it safe — byte offsets ARE character
-        // offsets, so the `col` it reports is identical to the one the
-        // lowercased path reported. A non-ASCII line falls back to the
-        // original allocating path, because case folding can change a
-        // string's LENGTH (`İ` folds to two chars) and a byte offset into
-        // the folded copy is then not an offset into the original.
+        // ASCII case conversion preserves byte offsets, so ASCII rows can be
+        // searched in place without allocating a lowercased copy.
         let needle_is_ascii = needle.is_ascii();
         // Previous results apply only to the same needle on the production
         // path; the legacy reference always scans.
@@ -236,7 +218,8 @@ impl FindState {
                     ) {
                         let col = start + pos;
                         cols.push(col);
-                        start = col + 1;
+                        // Advance one UTF-8 character so overlapping matches remain visible.
+                        start = col + match_step;
                     }
                     let fingerprint = if cols.is_empty() {
                         0

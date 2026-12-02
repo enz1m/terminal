@@ -6,8 +6,8 @@ impl App {
     /// Resolve the pane's [`FindState`] hits to cell-space highlights against
     /// the visible window `[win_start, win_end)`.
     ///
-    /// Hits are byte ranges in a row's text while the grid is cell-indexed, so
-    /// each visible row's graphemes are walked once to convert them.
+    /// Hits use lowercase byte offsets. Forward cursors convert each match
+    /// boundary to cells using the same byte lengths as the search.
     pub(crate) fn find_matches_for_window(
         &self,
         pane: &model::Pane,
@@ -41,7 +41,16 @@ impl App {
             let cells = selection::grapheme_columns(&line.cells)
                 .scan(0usize, |offset, (cols, text)| {
                     let start_byte = *offset;
-                    *offset = offset.saturating_add(text.len());
+                    let lowercase_len = if text.is_ascii() {
+                        text.len()
+                    } else {
+                        // Context changes Greek sigma's lowercase form but preserves its byte length.
+                        text.chars()
+                            .flat_map(char::to_lowercase)
+                            .map(char::len_utf8)
+                            .sum()
+                    };
+                    *offset = offset.saturating_add(lowercase_len);
                     Some((cols, start_byte..*offset))
                 })
                 .peekable();
@@ -124,5 +133,56 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn finds_repeated_unicode_matches_and_highlights_their_cells() {
+        let (mut app, _) = App::new(true);
+        let pane = app.active_pane_mut().expect("active pane");
+        pane.transcript = [
+            "aÉééZ",
+            "a界界z界",
+            "a🙂x🙂z",
+            "ae\u{301}xe\u{301}z",
+            "aİxİz",
+            "aİİKxKkz",
+            "aKkz",
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(index, text)| {
+            TranscriptRow::new(TranscriptLine::monochrome(
+                index.to_string(),
+                text,
+                model::LineTone::Default,
+                false,
+            ))
+        })
+        .collect();
+        let mut find = FindState::default();
+        find.open();
+        let cases: [(&str, &[_]); 7] = [
+            ("Éé", &[(0, 1, 3), (0, 2, 4)]),
+            ("界", &[(1, 1, 3), (1, 3, 5), (1, 6, 8)]),
+            ("🙂", &[(2, 1, 3), (2, 4, 6)]),
+            ("\u{301}", &[(3, 1, 2), (3, 3, 4)]),
+            ("İ", &[(4, 1, 2), (4, 3, 4), (5, 1, 2), (5, 2, 3)]),
+            ("\u{307}", &[(4, 1, 2), (4, 3, 4), (5, 1, 2), (5, 2, 3)]),
+            (
+                "k",
+                &[(5, 3, 4), (5, 5, 6), (5, 6, 7), (6, 1, 2), (6, 2, 3)],
+            ),
+        ];
+        for (query, expected) in cases {
+            find.set_query(query.to_owned());
+            find.search(&pane.transcript);
+            assert_eq!(find.matches.len(), expected.len(), "query {query:?}");
+            let highlights: Vec<_> =
+                App::find_matches_for_state(&find, pane, 0, pane.transcript.len())
+                    .into_iter()
+                    .map(|hit| (hit.row, hit.start_cell, hit.end_cell))
+                    .collect();
+            assert_eq!(highlights, expected, "query {query:?}");
+        }
     }
 }
