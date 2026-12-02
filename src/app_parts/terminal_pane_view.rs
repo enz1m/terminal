@@ -83,7 +83,10 @@ impl App {
             },
             terminal_view::Routes {
                 pointer,
-                wheel: None,
+                // Touch scrolls on the grid take the wheel's route; the
+                // scrollbar below handles the mouse wheel before the grid.
+                wheel: focused
+                    .then(|| Box::new(Message::TranscriptWheel) as Box<dyn Fn(f32) -> Message>),
                 fit: Box::new(move |cols, rows| Message::TerminalFit {
                     pane: fit_pane.clone(),
                     cols,

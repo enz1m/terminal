@@ -88,7 +88,16 @@ impl App {
                     release: Message::GridCellReleased,
                     pane: None,
                 }),
-                wheel: None,
+                // Touch scrolls on the grid take the wheel's route; the
+                // scrollbar below handles the mouse wheel before the grid.
+                wheel: Some(Box::new({
+                    let pane = pane.id.clone();
+                    move |rows| Message::DetachedTranscriptWheel {
+                        window,
+                        pane: pane.clone(),
+                        rows,
+                    }
+                })),
                 fit: Box::new(move |cols, rows| Message::TerminalFit {
                     pane: fit_pane.clone(),
                     cols,

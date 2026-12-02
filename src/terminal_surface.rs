@@ -69,7 +69,9 @@ impl App {
                     // leaf and the reducer resolves it against the active pane.
                     pane: None,
                 }),
-                wheel: None,
+                // Touch scrolls on the grid take the wheel's route; the
+                // scrollbar below handles the mouse wheel before the grid.
+                wheel: Some(Box::new(Message::TranscriptWheel)),
                 fit: Box::new(move |cols, rows| Message::TerminalFit {
                     pane: fit_pane.clone(),
                     cols,
