@@ -211,9 +211,7 @@ impl App {
             teardown_debts: Vec::new(),
             #[cfg(not(test))]
             teardown: pty::teardown_supervisor(),
-            // Each test app reaps its own PTYs (see the test `Drop` in
-            // `teardown_debts`), so the process executor is left to the tests
-            // that measure it instead of queueing every parallel test's shells.
+            // Each test app reaps its own PTYs to avoid sharing the executor under test.
             #[cfg(test)]
             teardown: Box::leak(Box::new(pty::TeardownSupervisor::for_test(1024, 0))),
             restore_held_by_teardown: false,
@@ -243,10 +241,7 @@ impl App {
             grid_pointer: GridPointerProbe::default(),
             click_detector: ClickDetector::new(SingleClickPolicy::Immediate),
             selections: HashMap::new(),
-            // Start at ZERO so the first frame (before any compositor
-            // configure arrives) defaults to the compact presentation.  The
-            // resize subscription fires within one event cycle, updating this
-            // to the real window geometry.
+            // Use compact presentation until the compositor reports a size.
             content_size: iced::Size::ZERO,
             has_initial_resize: false,
             #[cfg(test)]
@@ -262,8 +257,7 @@ impl App {
             openssh_load_error,
             openssh_discovery: ssh_discovery::Discovery::new(!cfg!(test) && !capture_seed),
             openssh_intent: None,
-            // Truthful until the real transport connects (see
-            // `credential_backend_task`). Never a plaintext fallback.
+            // Keep credentials unavailable until the transport connects.
             credentials: Arc::new(UnavailableCredentialStore),
             credential_mutation_owner: None,
             #[cfg(feature = "center")]
@@ -338,10 +332,7 @@ impl App {
         #[cfg(not(test))]
         if capture_seed {
             app.apply_split_capture_seed();
-            // Visual-QA fixture: exercises the shared toast and persistent
-            // banner surfaces without depending on a clipboard or a failing
-            // host. The long dwell belongs only to this explicitly selected
-            // capture process; ordinary copy uses the host default.
+            // The long toast dwell applies only to the selected capture fixture.
             if std::env::var("TERMINAL_EMULATOR_CAPTURE_STATUS").as_deref() == Ok("feedback") {
                 app.pane_feedback = Some(crate::i18n::format(
                     crate::i18n::localizer(),
@@ -370,21 +361,7 @@ impl App {
             app.session_mru.push(active.id.clone());
         }
 
-        // Optional startup context menu for screenshots
-        // (`ENZUI_TERMINAL_CONTEXT`). The user asked for right-click menu
-        // captures, but `capture.sh` shoots on FIRST PAINT and the menu is
-        // normally opened by a runtime right-click hit test on a session row
-        // — so a running binary has no way to show one for a shot. This
-        // seeds `context_menu` at launch on a seeded session:
-        //
-        //   session  (or any non-empty value) — a menu on the FIRST session.
-        //   pinned                            — a menu on a PINNED session,
-        //                                        so the pin row reads Unpin.
-        //
-        // The anchor (40, 120) sits below the ~40px title bar and well inside
-        // the 375x812 mobile rung, so the clamped menu stays fully on-screen
-        // at every capture size (the host clamps against the live viewport, so
-        // a larger window only moves it further from the edges).
+        // ENZUI_TERMINAL_CONTEXT opens a screenshot fixture on the first or pinned session.
         if let Ok(v) = std::env::var("ENZUI_TERMINAL_CONTEXT") {
             let kind = v.trim().to_ascii_lowercase();
             if !kind.is_empty() {
@@ -394,11 +371,7 @@ impl App {
                 {
                     s.pinned = true;
                 }
-                // Built through the same `menu_model` a real right-click
-                // uses, and refused when no row is operable. The host presents
-                // only when `ContextMenuState::open` has been called, so a
-                // literal that set the fields but not the invocation would seed
-                // a menu that photographs as nothing.
+                // Invoke the context-menu state so the host can present it on the first frame.
                 if let Some(id) = app.session_id_at(index)
                     && let Some(s) = app.sessions.get(index)
                 {

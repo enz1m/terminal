@@ -40,10 +40,7 @@ impl App {
         if !find.open || find.matches.is_empty() {
             return Vec::new();
         }
-        // `FindMatch: PartialEq` compares on `.key` (see `model.rs`), so
-        // equality against the state's active match is the stable-key check
-        // without exposing the private field; it keeps the active hit anchored
-        // to content when streaming output moves rows.
+        // Compare stable keys so streamed output cannot shift the active match away from its content.
         let active_match = find.active_match().cloned();
         let mut out: Vec<grid_view::MatchHighlight> = Vec::new();
         for hit in &find.matches {

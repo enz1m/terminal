@@ -35,16 +35,9 @@ impl App {
                 self.invalidate_sidebar();
                 None
             }
-            // NOT handled here. `Detach tab` opens a real
-            // window, and this function can only return a focus id — so the
-            // reducer intercepts the row above and routes it through
-            // `set_session_detached`. Kept as an explicit arm (rather than a
-            // wildcard) so a new row cannot silently fall into detach.
+            // Route detach through the reducer because opening its window requires a task.
             context_menu::RowKind::ToggleDetach => None,
             context_menu::RowKind::Rename => {
-                // Seed the draft with the current title so the inline field
-                // opens pre-filled (the user edits rather than retypes) —
-                // the same shape the pane rename above uses.
                 self.session_rename = Some((
                     self.sessions[index].id.clone(),
                     self.sessions[index].title.clone(),
@@ -64,8 +57,6 @@ impl App {
                 }
                 None
             }
-            // Group this session's running terminal into the
-            // active session's content area on the named edge.
             context_menu::RowKind::GroupInto(edge) => {
                 let target = self.sessions.get(self.active).map(|s| s.id.clone());
                 if let Some(target) = target {
@@ -73,7 +64,6 @@ impl App {
                 }
                 None
             }
-            // Give back the most recently merged session.
             context_menu::RowKind::Ungroup => {
                 let last = self.sessions[index].group_members.len().checked_sub(1);
                 if let Some(member) = last {

@@ -370,11 +370,6 @@ pub(crate) enum Message {
     LocalProfile(crate::local_profiles::ProfileAction),
     /// Select the cursor shape painted by the terminal grid.
     SetCursorStyle(String),
-    // `SetBackground(String)` removed with the Dark / Darker / Black
-    // presets. Those three buttons were live in the settings dialog and inert
-    // for every scheme that owned its canvas — which, after the low-contrast
-    // `Default` scheme was deleted, is all of them. A scheme owns its
-    // background; there is no second background system to message.
     /// Scrollback size — now a live writer. The stepper in the
     /// Appearance group emits this; the update arm clamps into the
     /// `SCROLLBACK_MIN..=SCROLLBACK_MAX` range advertised by the row's
@@ -506,7 +501,6 @@ pub(crate) enum Message {
     /// Commit a vetoed close, abandoning the state it could not write.
     CloseWithoutSaving,
 
-    // ---- Find bar (cluster B) -------------------------------------------
     /// Open the find bar.
     OpenFind,
     /// Close the find bar.
@@ -518,7 +512,6 @@ pub(crate) enum Message {
     /// Go to the previous match.
     FindPrev,
 
-    // ---- Clipboard (cluster B) -------------------------------------------
     /// The copy chord (`clipboard.copy`, default Ctrl+Shift+C) fired: copy
     /// the current selection to the system clipboard.
     RequestCopy,
@@ -546,7 +539,6 @@ pub(crate) enum Message {
     /// deadline-keyed one-shot subscription, not a frame or interval loop.
     Toast(ToastEvent),
 
-    // ---- History overlay (cluster C) ------------------------------------
     /// Open the command-history overlay.
     OpenHistory,
     /// FLIP the command-history overlay — the keyboard binding's

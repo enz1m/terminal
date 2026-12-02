@@ -56,7 +56,6 @@ impl App {
                 s.pane_grid.replace_tree(s.layout.pane_grid_tree());
             }
             self.pane_feedback = None;
-            // The survivors reclaim the closed pane's width and re-wrap.
             self.clear_selection_on_reflow();
             self.resize_active_pty();
         }

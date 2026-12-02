@@ -13,8 +13,6 @@ impl App {
             .filter(|cwd| !cwd.is_empty())
     }
 
-    // ----- update ----------------------------------------------------------
-
     /// Re-derive an open context menu's rows from live state.
     ///
     /// Rebuilding the whole menu surface from `App` every frame lets a row's

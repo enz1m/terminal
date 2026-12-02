@@ -15,9 +15,7 @@ impl App {
             return Task::none();
         }
         if !detached {
-            // Re-dock: close the window; `window_closed` clears the flag. Mark
-            // it closing first so input already queued behind this click is
-            // rejected rather than reaching a PTY the user just left.
+            // Mark the detached window closing before any queued input can reach its PTY.
             if let Some(window) = self.detached_window_of(session_id) {
                 if let Some(detached) = self.detached_windows.get_mut(&window) {
                     detached.closing = true;
@@ -27,8 +25,6 @@ impl App {
                 self.retire_window_input(window);
                 return iced::window::close(window);
             }
-            // No window (a restored session that was persisted detached):
-            // the flag alone is the whole state, so clear it directly.
             self.sessions[index].detached = false;
             self.invalidate_sidebar();
             return Task::none();

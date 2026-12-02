@@ -17,8 +17,7 @@ pub(crate) fn main_window_settings() -> iced::window::Settings {
         ShellLayout::FloatingTitlebarSidebar,
         ShellLayout::TitlebarSidebarContent,
     ]));
-    // Close requests are reviewed by this app: nothing is destroyed until the
-    // durable state the process owes has settled.
+    // Keep windows alive until durable close work settles.
     settings.exit_on_close_request = enzui_core::close_guard::EXIT_ON_CLOSE_REQUEST;
     #[cfg(feature = "native-invalidation-acceptance")]
     if std::env::var_os(enzui_core::app_runtime::native_invalidation::CONTROL_PATH_ENV).is_some() {

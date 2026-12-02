@@ -30,10 +30,7 @@ impl App {
             .get(&window)
             .and_then(|detached| detached.viewports.get(&pane.id))
             .map_or(pane.scroll, |viewport| viewport.scroll);
-        // An alternate screen has no transcript viewport. It is always painted
-        // at the tail, while reducer-side vetoes keep drag/jump from changing
-        // the retained primary-screen position and WheelRoute sends wheel input
-        // to this exact pane's PTY.
+        // Alternate screens paint at the tail while retaining the primary screen's scroll position.
         let painted_position = if pane.alt_screen {
             scrollback::ScrollPosition::pinned_to_tail()
         } else {
@@ -121,10 +118,7 @@ impl App {
                 rows: scrollback::wheel_rows(delta, cell_height),
             })
             .into();
-        // The detached window shares the docked composition: the jump affordance
-        // swaps for an inert layer instead of being mounted and unmounted, so a
-        // live scrollbar drag keeps its retained origin as the affordance
-        // appears.
+        // Keep the scrollbar tree mounted so a live drag retains its origin.
         let pane_for_jump = pane.id.clone();
         let jump =
             (!pane.alt_screen && !painted_position.resolves_to_end(scroll_geom)).then(|| {

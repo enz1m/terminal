@@ -48,11 +48,7 @@ impl App {
                 }
                 if switched {
                     self.wheel_row_residue = 0.0;
-                    // Detached state is independent, so it must cross the
-                    // screen edge independently too. Reset both the retained
-                    // primary viewport and fractional residue: alternate-screen
-                    // rows are not scrollback, and leaving a TUI must not spend
-                    // half a wheel notch banked inside it.
+                    // Drop fractional scroll input at the screen boundary so it cannot affect another screen.
                     let session_id = self.sessions[si].id.clone();
                     for detached in self
                         .detached_windows
@@ -64,12 +60,7 @@ impl App {
                             viewport.wheel_row_residue = 0.0;
                         }
                     }
-                    // Crossing the alternate-screen edge changes the geometry.
-                    // An ordinary shell is inset; a TUI is full bleed, so the
-                    // same window holds more columns and rows the moment `btop`
-                    // starts. Without this resize the shell keeps the inset
-                    // geometry and lays its right-hand column out past the pane
-                    // edge.
+                    // Recompute the PTY grid when alternate-screen mode changes its insets.
                     self.resize_session_ptys(si);
                 }
                 Self::apply_transcript_snapshot(

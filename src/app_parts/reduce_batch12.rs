@@ -22,20 +22,7 @@ impl App {
         &mut self,
         event: enzui_widgets::EnzPaneGridEvent,
     ) -> Task<Message> {
-        // Resizing a PTY reflows and reprojects its whole terminal
-        // surface; doing that once per mouse pixel caused stacked
-        // panes to flicker, so the framework publishes one explicit
-        // release boundary and keyboard steps stay discrete commits.
-        //
-        // The persisted `layout` ratios — the source the
-        // painted terminal geometry (columns, rows, scroll window)
-        // reads through `pane_surface_size` — are committed on the same
-        // boundary. While the pointer drag is live the widget shows the
-        // seam move, but the text stays wrapped and windowed for the
-        // geometry the PTY actually holds. Following the transient
-        // ratio per pixel reprojected un-reflowed content: a narrowing
-        // pane sprouted `…` continuation cues, and a stacked pane's
-        // bottom-anchored window jumped rows.
+        // Commit layout with the PTY resize so drag previews never paint content at an uncommitted grid size.
         let commit_pty = matches!(
             event,
             enzui_widgets::EnzPaneGridEvent::PointerResizeFinished
@@ -57,8 +44,6 @@ impl App {
         Task::none()
     }
     pub(crate) fn reduce12_begin_pane_rename_2(&mut self) -> Task<Message> {
-        // Seed the draft with the current pane title so the field opens
-        // pre-filled (the user edits rather than retypes).
         let current = self
             .sessions
             .get(self.active)
