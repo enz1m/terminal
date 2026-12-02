@@ -29,6 +29,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.9" date="2026-12-02">
+      <description><p>Find text in long terminal sessions faster, including overlapping matches with Unicode text.</p></description>
+    </release>
     <release version="0.1.8" date="2026-12-01">
       <description><p>Show characters correctly when their bytes arrive in separate reads, and update the text rendering and graphics stack.</p></description>
     </release>
