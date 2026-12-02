@@ -251,9 +251,24 @@ pub(crate) fn project_row<'a>(
     cols: usize,
     link_generation: Option<NonZeroU64>,
 ) -> TranscriptLine {
+    project_row_impl::<false>(cells, id, is_prompt, cursor_col, cols, link_generation)
+}
+
+fn project_row_impl<'a, const TEXT_ONLY: bool>(
+    cells: impl Iterator<Item = CellView<'a>>,
+    id: &str,
+    is_prompt: bool,
+    cursor_col: usize,
+    cols: usize,
+    link_generation: Option<NonZeroU64>,
+) -> TranscriptLine {
     let mut text = String::new();
     let mut runs: Vec<TranscriptRun> = Vec::new();
-    let mut out: Vec<TranscriptCell> = Vec::with_capacity(cols);
+    let mut out: Vec<TranscriptCell> = if TEXT_ONLY {
+        Vec::new()
+    } else {
+        Vec::with_capacity(cols)
+    };
     let mut hyperlinks: Vec<TranscriptHyperlink> = Vec::new();
     let mut pending_text = String::new();
     let mut pending_tone = LineTone::Default;
@@ -292,68 +307,70 @@ pub(crate) fn project_row<'a>(
             grapheme.extend(cell.zerowidth);
         }
         let s = grapheme.as_str();
-        let width = if flags.contains(Flags::WIDE_CHAR) {
-            2
-        } else {
-            1
-        };
-        if let Some(generation) = link_generation
-            && let Some(link) = &cell.link
-            && escape_policy::link_is_openable(link.uri())
-        {
-            let uri = link.uri();
-            if let Some(previous) = hyperlinks.last_mut()
-                && previous.uri == uri
-                && previous.end_col == col
-            {
-                previous.end_col = col + width;
-            } else if hyperlinks.len() < escape_policy::MAX_LINE_HYPERLINKS {
-                hyperlinks.push(TranscriptHyperlink {
-                    start_col: col,
-                    end_col: col + width,
-                    uri: uri.to_owned(),
-                    generation: generation.get(),
-                });
-            }
-        }
         let bold = flags.contains(Flags::BOLD);
         let tone = tone_for(cell.fg, flags);
-        let (fg, bg) = if flags.contains(Flags::INVERSE) {
-            (ink_fg_reversed(cell.bg), ink_bg_reversed(cell.fg))
-        } else {
-            (ink(cell.fg), ink(cell.bg))
-        };
-        let blank = s.trim().is_empty();
-        if !blank {
-            if matches!(tone, LineTone::Default) && bold {
-                bold_default_hits += 1;
+        if !TEXT_ONLY {
+            let width = if flags.contains(Flags::WIDE_CHAR) {
+                2
             } else {
-                hits[tone_index(tone)] += 1;
+                1
+            };
+            if let Some(generation) = link_generation
+                && let Some(link) = &cell.link
+                && escape_policy::link_is_openable(link.uri())
+            {
+                let uri = link.uri();
+                if let Some(previous) = hyperlinks.last_mut()
+                    && previous.uri == uri
+                    && previous.end_col == col
+                {
+                    previous.end_col = col + width;
+                } else if hyperlinks.len() < escape_policy::MAX_LINE_HYPERLINKS {
+                    hyperlinks.push(TranscriptHyperlink {
+                        start_col: col,
+                        end_col: col + width,
+                        uri: uri.to_owned(),
+                        generation: generation.get(),
+                    });
+                }
             }
-        }
-        while out.len() < col {
-            out.push(blank_cell());
-        }
-        let attrs = attrs_of(flags);
-        out.push(TranscriptCell {
-            text: InlineGrapheme::new(s),
-            tone,
-            bold,
-            blank,
-            fg,
-            bg,
-            attrs,
-        });
-        if width == 2 && out.len() < cols {
+            let (fg, bg) = if flags.contains(Flags::INVERSE) {
+                (ink_fg_reversed(cell.bg), ink_bg_reversed(cell.fg))
+            } else {
+                (ink(cell.fg), ink(cell.bg))
+            };
+            let blank = s.trim().is_empty();
+            if !blank {
+                if matches!(tone, LineTone::Default) && bold {
+                    bold_default_hits += 1;
+                } else {
+                    hits[tone_index(tone)] += 1;
+                }
+            }
+            while out.len() < col {
+                out.push(blank_cell());
+            }
+            let attrs = attrs_of(flags);
             out.push(TranscriptCell {
-                text: InlineGrapheme::new(" "),
+                text: InlineGrapheme::new(s),
                 tone,
                 bold,
-                blank: true,
+                blank,
                 fg,
                 bg,
                 attrs,
             });
+            if width == 2 && out.len() < cols {
+                out.push(TranscriptCell {
+                    text: InlineGrapheme::new(" "),
+                    tone,
+                    bold,
+                    blank: true,
+                    fg,
+                    bg,
+                    attrs,
+                });
+            }
         }
         if have_pending && (tone != pending_tone || bold != pending_bold) {
             runs.push(TranscriptRun {
@@ -373,8 +390,10 @@ pub(crate) fn project_row<'a>(
         have_pending = true;
         text.push_str(s);
     }
-    while out.len() < cols {
-        out.push(blank_cell());
+    if !TEXT_ONLY {
+        while out.len() < cols {
+            out.push(blank_cell());
+        }
     }
     if have_pending && !pending_text.is_empty() {
         runs.push(TranscriptRun {
@@ -419,7 +438,11 @@ pub(crate) fn project_row<'a>(
         LineTone::Default
     };
     TranscriptLine {
-        id: id.to_owned(),
+        id: if TEXT_ONLY {
+            String::new()
+        } else {
+            id.to_owned()
+        },
         text,
         hyperlinks,
         tone,
@@ -506,6 +529,10 @@ impl RetainedRow {
             cells,
             extras: extras.into_boxed_slice(),
         }
+    }
+
+    pub(crate) fn project_text(&self, cols: usize) -> String {
+        project_row_impl::<true>(self.views(), "", false, 0, cols, None).text
     }
 
     pub(crate) fn views(&self) -> impl Iterator<Item = CellView<'_>> {

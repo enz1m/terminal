@@ -61,6 +61,7 @@ fn live_rows_match_the_app_path_cell_for_cell() {
         for r in 0..rows {
             let cells = s.row_cells(r);
             let line = project_cells(cells, "t", false, 0, cols, s.link_generation);
+            assert_eq!(RetainedRow::copy(cells).project_text(cols), line.text);
             let app = crate::terminal_view::row_cells(&line, r, &overlays, &fills);
             let live = project::live_row(cells, cols);
             assert_eq!(live, app, "stream {i} row {r}");

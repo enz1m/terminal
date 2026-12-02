@@ -346,7 +346,7 @@ impl crate::model::DeferredLine for ScrollbackSource {
     }
 
     fn text(&self) -> &str {
-        self.text.get_or_init(|| self.project().text)
+        self.text.get_or_init(|| self.cells.project_text(self.cols))
     }
 
     fn id(&self) -> &str {
