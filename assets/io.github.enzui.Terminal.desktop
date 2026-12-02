@@ -31,6 +31,7 @@ Comment[pl]=Uruchamiaj polecenia w bezpiecznym terminalu
 Comment[pt_BR]=Execute comandos em um terminal seguro
 Comment[sv]=Kör kommandon i en säker terminal
 Exec=terminal-emulator
+Actions=new-window;
 TryExec=terminal-emulator
 Icon=io.github.enzui.Terminal
 Terminal=false
@@ -47,3 +48,16 @@ Keywords[nl]=terminal;shell;opdracht;console;ssh;
 Keywords[pl]=terminal;powłoka;shell;polecenie;konsola;ssh;
 Keywords[pt_BR]=terminal;shell;comando;console;ssh;
 Keywords[sv]=terminal;skal;shell;kommando;konsol;ssh;
+
+[Desktop Action new-window]
+Name=New Window
+Name[de]=Neues Fenster
+Name[es]=Nueva ventana
+Name[fr]=Nouvelle fenêtre
+Name[hu]=Új ablak
+Name[it]=Nuova finestra
+Name[nl]=Nieuw venster
+Name[pl]=Nowe okno
+Name[pt_BR]=Nova janela
+Name[sv]=Nytt fönster
+Exec=terminal-emulator
