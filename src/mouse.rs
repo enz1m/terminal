@@ -168,7 +168,9 @@ impl MouseProtocol {
                 // Each field is value + 32 in a single byte, so a coordinate
                 // past X10_MAX_COORD cannot be expressed and is CLAMPED — the
                 // documented failure that makes 1006 mandatory on a wide window.
-                let cb = 32u8.wrapping_add(event.code());
+                // X10 cannot name the released button: a release is code 3.
+                let code = if event.is_release() { 3 } else { event.code() };
+                let cb = 32u8.wrapping_add(code);
                 let cx = 32u8.saturating_add(col.min(X10_MAX_COORD) as u8);
                 let cy = 32u8.saturating_add(row.min(X10_MAX_COORD) as u8);
                 vec![0x1b, b'[', b'M', cb, cx, cy]
@@ -194,5 +196,40 @@ impl MouseProtocol {
             out.extend_from_slice(&one);
         }
         Some(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn protocol(encoding: MouseEncoding) -> MouseProtocol {
+        MouseProtocol {
+            tracking: MouseTracking::Click,
+            encoding,
+        }
+    }
+
+    #[test]
+    fn an_x10_release_reports_button_code_three() {
+        let x10 = protocol(MouseEncoding::X10);
+        assert_eq!(
+            x10.encode(PointerEvent::Press(Button::Left), 5, 7),
+            Some(vec![0x1b, b'[', b'M', 32, 37, 39])
+        );
+        assert_eq!(
+            x10.encode(PointerEvent::Release(Button::Left), 5, 7),
+            Some(vec![0x1b, b'[', b'M', 32 + 3, 37, 39])
+        );
+    }
+
+    #[test]
+    fn an_sgr_release_keeps_its_button_and_ends_in_m() {
+        let sgr = protocol(MouseEncoding::Sgr);
+        assert_eq!(
+            sgr.encode(PointerEvent::Release(Button::Left), 5, 7),
+            Some(b"\x1b[<0;5;7m".to_vec())
+        );
+        assert_eq!(sgr.wheel_bytes(-1, 5, 7), Some(b"\x1b[<64;5;7M".to_vec()));
     }
 }
