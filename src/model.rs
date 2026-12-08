@@ -430,6 +430,7 @@ pub(crate) struct Settings {
     pub scrollback_lines: i32,
     /// Named colour scheme id.
     pub color_scheme: String,
+    pub sidebar_shown: bool,
     pub local_profiles: Vec<crate::local_profiles::LocalProfile>,
     pub local_profile: Option<String>,
 }
@@ -441,6 +442,7 @@ impl Default for Settings {
             cursor_style: "block".into(),
             scrollback_lines: 5000,
             color_scheme: crate::color_scheme::DEFAULT_ID.into(),
+            sidebar_shown: false,
             local_profiles: Vec::new(),
             local_profile: None,
         }
@@ -448,6 +450,15 @@ impl Default for Settings {
 }
 
 impl Settings {
+    pub(crate) fn sidebar_preference(&self) -> enzui_widgets::nav_split::SidebarPreference {
+        use enzui_widgets::nav_split::SidebarPreference;
+        if self.sidebar_shown {
+            SidebarPreference::Shown
+        } else {
+            SidebarPreference::Hidden
+        }
+    }
+
     pub(crate) fn active_local_profile(&self) -> Option<&crate::local_profiles::LocalProfile> {
         let name = self.local_profile.as_deref()?;
         self.local_profiles

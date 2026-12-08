@@ -136,6 +136,7 @@ impl App {
         let session_load_error = persisted_sessions.user_summary();
         let persisted_sessions = persisted_sessions.into_value();
         let settings = persisted.settings;
+        let sidebar = settings.sidebar_preference();
         let local_profile_draft = settings.active_local_profile().cloned().unwrap_or_default();
         let shortcuts = EditableShortcutCatalog::from_overrides(
             Self::shortcut_defaults(),
@@ -206,7 +207,10 @@ impl App {
             local_profile_draft,
             shortcut_armed: None,
             shortcut_feedback: None,
-            nav_split: NavSplitState::new(),
+            nav_split: NavSplitState {
+                preference: sidebar,
+                ..NavSplitState::default()
+            },
             ptys: HashMap::new(),
             teardown_debts: Vec::new(),
             #[cfg(not(test))]

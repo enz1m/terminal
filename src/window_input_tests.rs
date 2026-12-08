@@ -192,7 +192,7 @@ fn titlebar_new_tab_releases_its_focus_without_releasing_find() {
     let mut fixture = fixture();
     let window = fixture.main;
     let size = iced::Size::new(1400.0, 900.0);
-    let button = crate::focus_ids::new_local_titlebar_id(true);
+    let button = crate::focus_ids::new_local_titlebar_id(false);
     let nodes = crate::review::probe::nodes_of(fixture.app.view_window(window), size);
     let at = nodes
         .iter()
@@ -298,7 +298,7 @@ fn split_and_new_tab_hand_the_keyboard_to_the_new_pane() {
         view.app.view_window(view.main),
     );
     ui.operate(&mut operation::focusable::focus(
-        crate::focus_ids::new_local_titlebar_id(true),
+        crate::focus_ids::new_local_titlebar_id(false),
     ));
     assert!(focused_bounds(&mut ui).is_some());
 
@@ -322,7 +322,7 @@ fn split_and_new_tab_hand_the_keyboard_to_the_new_pane() {
     );
 
     ui.operate(&mut operation::focusable::focus(
-        crate::focus_ids::new_local_titlebar_id(true),
+        crate::focus_ids::new_local_titlebar_id(false),
     ));
     assert!(focused_bounds(&mut ui).is_some());
     for (owner, mut release) in command_focus_releases(&mut fixture.app, Message::NewLocal) {

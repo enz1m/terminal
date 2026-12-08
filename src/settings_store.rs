@@ -35,6 +35,7 @@ const MAX_CANONICAL_BODY_BYTES: usize = b"enzui-terminal-settings-v1\n".len()
     + 2 * MAX_HOST_TEXT_BYTES
     + MAX_HOSTS * (b"ssh_host\t".len() + 8 + 1 + 5 + 8)
     + MAX_PROFILES * (b"local_profile\t\t\t\t\n".len() + 2 * PROFILE_TEXT_LIMIT)
+    + b"sidebar_shown\tfalse\n".len()
     + b"active_local_profile\t\n".len()
     + 2 * FIELD_LIMITS[0];
 const _: () = assert!(MAX_CANONICAL_BODY_BYTES <= MAX_DOCUMENT_BYTES);
@@ -139,6 +140,7 @@ impl Persistable for AppPreferences {
             self.settings.clamped_scrollback(),
             hex(self.settings.color_scheme.as_bytes()),
         ));
+        body.push_str(&format!("sidebar_shown\t{}\n", self.settings.sidebar_shown));
         let sequence = self.ssh_host_seq.max(
             crate::ssh_host_ids::validate(&self.ssh_hosts)
                 .map_err(|error| error.summary().to_owned())?,
@@ -222,6 +224,11 @@ impl Persistable for AppPreferences {
                 "color_scheme" => {
                     if let Some(id) = unhex(raw) {
                         value.settings.color_scheme = id;
+                    }
+                }
+                "sidebar_shown" => {
+                    if let Ok(shown) = raw.parse() {
+                        value.settings.sidebar_shown = shown;
                     }
                 }
                 "active_local_profile" => {
@@ -369,7 +376,23 @@ fn unhex(value: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
 
+    use super::{AppPreferences, Persistable};
     use enzui_core::persist::{BackendLoad, PersistBackend};
+
+    #[test]
+    fn sidebar_preference_is_hidden_without_a_saved_choice_and_round_trips() {
+        let legacy = "enzui-terminal-settings-v1\nfont_size_px\t12\n";
+        let mut preferences = AppPreferences::persist_deserialize(legacy).unwrap();
+        assert!(!preferences.settings.sidebar_shown);
+        preferences.settings.sidebar_shown = true;
+        let stored = preferences.persist_serialize().unwrap();
+        assert!(
+            AppPreferences::persist_deserialize(&stored)
+                .unwrap()
+                .settings
+                .sidebar_shown
+        );
+    }
 
     struct FailingBackend;
     impl PersistBackend for FailingBackend {
