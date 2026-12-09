@@ -442,7 +442,8 @@ impl Default for Settings {
             cursor_style: "block".into(),
             scrollback_lines: 5000,
             color_scheme: crate::color_scheme::DEFAULT_ID.into(),
-            sidebar_shown: false,
+            // A first start shows the sidebar; later starts follow the last choice.
+            sidebar_shown: true,
             local_profiles: Vec::new(),
             local_profile: None,
         }

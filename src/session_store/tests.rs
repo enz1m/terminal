@@ -152,7 +152,6 @@ fn grouped_workspace_round_trip_retains_ungroup_identity_and_topology() {
         "local-tab"
     );
     restarted.content_size = iced::Size::new(1400.0, 900.0);
-    let _ = restarted.update(Message::ToggleSidebar);
     let nodes = crate::review::probe::nodes_of(restarted.view(), restarted.content_size);
     assert!(
         nodes.iter().any(|node| {

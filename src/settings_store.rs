@@ -380,14 +380,14 @@ mod tests {
     use enzui_core::persist::{BackendLoad, PersistBackend};
 
     #[test]
-    fn sidebar_preference_is_hidden_without_a_saved_choice_and_round_trips() {
+    fn sidebar_preference_is_shown_without_a_saved_choice_and_round_trips() {
         let legacy = "enzui-terminal-settings-v1\nfont_size_px\t12\n";
         let mut preferences = AppPreferences::persist_deserialize(legacy).unwrap();
-        assert!(!preferences.settings.sidebar_shown);
-        preferences.settings.sidebar_shown = true;
+        assert!(preferences.settings.sidebar_shown);
+        preferences.settings.sidebar_shown = false;
         let stored = preferences.persist_serialize().unwrap();
         assert!(
-            AppPreferences::persist_deserialize(&stored)
+            !AppPreferences::persist_deserialize(&stored)
                 .unwrap()
                 .settings
                 .sidebar_shown
