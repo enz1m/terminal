@@ -38,6 +38,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.13" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-09">
       <description><p>The sidebar appears the first time you open Terminal. Terminal remembers whether you leave it open or closed.</p></description>
     </release>
