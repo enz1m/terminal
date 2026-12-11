@@ -83,9 +83,6 @@ fn fixture() -> Fixture {
         false,
         |_, _| panic!("fixture must not spawn a user shell"),
     );
-    // These tests drive the titlebar's own session buttons, which show while
-    // the sidebar is hidden.
-    app.nav_split.preference = enzui_widgets::nav_split::SidebarPreference::Hidden;
     app.sessions.truncate(2);
     let a = app.sessions[0].panes[0].id.clone();
     let b = app.sessions[1].panes[0].id.clone();
