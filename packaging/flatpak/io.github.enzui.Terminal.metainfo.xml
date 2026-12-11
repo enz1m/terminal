@@ -29,6 +29,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.14" date="2026-12-11">
+      <description><p>The sidebar starts hidden and then remembers whether you left it open.</p></description>
+    </release>
     <release version="0.1.13" date="2026-12-10">
       <description><p>Interface and accessibility improvements.</p></description>
     </release>
