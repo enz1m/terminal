@@ -4,6 +4,10 @@ use crate::{FIND_PLACEHOLDER, Message};
 use iced::Task;
 use iced::advanced::widget::{Id, Operation, operation::Focusable};
 
+pub(crate) fn grid(pane: &str) -> Id {
+    Id::from(format!("terminal-grid-{pane}"))
+}
+
 pub(crate) const SIDEBAR_ACTIONS_ID_PREFIX: &str = "terminal-sidebar-actions";
 
 pub(crate) fn new_local_titlebar_id(in_sidebar: bool) -> Id {

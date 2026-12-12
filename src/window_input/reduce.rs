@@ -343,6 +343,64 @@ impl App {
         }
     }
 
+    pub(crate) fn grid_has_focus(&self, window: Option<iced::window::Id>) -> bool {
+        window
+            .and_then(|id| self.window_inputs.get(&id))
+            .is_none_or(|input| input.terminal_focus)
+    }
+
+    fn traverse_pane(
+        &self,
+        origin: &OperationOrigin,
+        from_grid: bool,
+        reverse: bool,
+    ) -> Task<Message> {
+        use enzui_core::app_runtime::{window_focus_task, window_operation_task};
+        use enzui_core::focus::{Traversal, traversal_operation};
+        let Some(window) = origin.window else {
+            return Task::none();
+        };
+        let direction = if reverse {
+            Traversal::Previous
+        } else {
+            Traversal::Next
+        };
+        // Pointer focus belongs to the pane model. Seed traversal at that same
+        // grid so the first keyboard step leaves it in either direction.
+        let start = if from_grid {
+            window_focus_task(window, crate::focus_ids::grid(&origin.pane))
+        } else {
+            Task::none()
+        };
+        let grids: Vec<_> = self
+            .input_origins
+            .values()
+            .filter(|item| item.window == Some(window) && item.session == origin.session)
+            .map(|item| (crate::focus_ids::grid(&item.pane), item.clone()))
+            .collect();
+        start
+            .chain(window_operation_task(
+                window,
+                traversal_operation::<()>(direction),
+            ))
+            .chain(
+                iced_runtime::task::widget_in(
+                    window,
+                    iced::advanced::widget::operation::focusable::find_focused(),
+                )
+                .then(move |target| {
+                    if let Some((_, owner)) = grids.iter().find(|(id, _)| id == &target) {
+                        Task::done(Message::PaneInput(
+                            owner.clone(),
+                            Box::new(Message::InputFocus(true)),
+                        ))
+                    } else {
+                        Task::none()
+                    }
+                }),
+            )
+    }
+
     fn scoped_key(
         &mut self,
         origin: &OperationOrigin,
@@ -355,19 +413,15 @@ impl App {
         let Some(window) = origin.window else {
             return Task::none();
         };
-        if let Some(command) = crate::chrome_focus_message(&key, mods) {
+        let chrome_tab = !terminal_focus
+            && !captured
+            && key == Key::Named(iced::keyboard::key::Named::Tab)
+            && (mods - Modifiers::SHIFT).is_empty();
+        if chrome_tab || crate::chrome_focus_message(&key, mods).is_some() {
             if self.main_window == Some(window) && (self.settings_open || self.ssh_manager_open) {
                 return Task::none();
             }
-            let direction = if matches!(command, Message::FocusNext) {
-                enzui_core::focus::Traversal::Next
-            } else {
-                enzui_core::focus::Traversal::Previous
-            };
-            return enzui_core::app_runtime::window_operation_task(
-                window,
-                enzui_core::focus::traversal_operation::<()>(direction),
-            );
+            return self.traverse_pane(origin, terminal_focus, mods.shift());
         }
         if !captured
             && (self.main_window != Some(window) || (!self.settings_open && !self.ssh_manager_open))
@@ -426,6 +480,12 @@ impl App {
                 }
                 if self.main_window == Some(window) && self.session_rename.is_some() {
                     return self.update_inner(Message::CancelSessionRename);
+                }
+                if !self.settings_open && !self.ssh_manager_open {
+                    return Task::done(Message::PaneInput(
+                        origin.clone(),
+                        Box::new(Message::InputFocus(true)),
+                    ));
                 }
             }
             return Task::none();

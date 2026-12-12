@@ -4558,6 +4558,7 @@ dependencies = [
  "iced",
  "iced_graphics",
  "iced_renderer",
+ "iced_runtime",
  "iced_test",
  "memchr",
  "portable-pty",

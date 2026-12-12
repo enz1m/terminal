@@ -73,7 +73,7 @@ impl App {
             self.terminal_family(),
             (cols, rows),
             terminal_view::Overlays {
-                focused,
+                focused: focused && self.grid_has_focus(self.main_window),
                 cursor_visible: !pane.cursor_hidden,
                 // This leaf's own selection; a pane never receives a sibling's
                 // range.
@@ -82,6 +82,7 @@ impl App {
                 matches: &match_highlights,
             },
             terminal_view::Routes {
+                id: crate::focus_ids::grid(&pane.id),
                 pointer,
                 // Touch scrolls on the grid take the wheel's route; the
                 // scrollbar below handles the mouse wheel before the grid.
@@ -155,7 +156,7 @@ impl App {
                     "{} terminal pane, {}",
                     &[("arg0", &(pane.title)), ("arg1", &(pane.cwd))],
                 ))
-                .focused(focused),
+                .focused(focused && self.grid_has_focus(self.main_window)),
         )
         .id(iced::advanced::widget::Id::from(format!(
             "terminal-pane-{}",

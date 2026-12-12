@@ -479,6 +479,7 @@ const UNDER_TITLEBAR_FADE: f32 = 0.95;
 
 /// Where the view's events go.
 pub(crate) struct Routes<'a, Message> {
+    pub id: iced::advanced::widget::Id,
     /// Pointer gestures, as grid cell reports.
     pub pointer: Option<GridPointerHooks<Message>>,
     /// Wheel movement, in rows (positive towards newer output); `None` leaves
@@ -522,6 +523,7 @@ pub(crate) fn terminal_grid<'a, Message: Clone + 'a>(
         );
     }
     let Routes {
+        id,
         pointer,
         wheel,
         fit,
@@ -529,6 +531,7 @@ pub(crate) fn terminal_grid<'a, Message: Clone + 'a>(
     } = routes;
     let pane = pointer.and_then(|hooks| hooks.pane);
     let view = enz_terminal(screen)
+        .id(id)
         .style(terminal_style(settings, family))
         .keyboard(false)
         .focused(overlays.focused)
