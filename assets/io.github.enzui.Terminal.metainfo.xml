@@ -38,6 +38,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.16" date="2026-12-12">
+      <description><p>Scrollback uses less memory, plain output is processed faster, and Tab moves keyboard focus between panes and window controls. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
     <release version="0.1.15" date="2026-12-12">
       <description><p>Opens faster and uses less memory.</p></description>
     </release>
