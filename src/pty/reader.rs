@@ -203,8 +203,14 @@ fn read_available(
     if used == 0 {
         return Ok(0);
     }
+    // A short echo needs no coalescing delay. Still drain bytes already queued.
+    let echo = used <= 64 && !buffer[..used].contains(&0x1b);
     // TUIs can split a single repaint across multiple writes.
-    let grace = Duration::from_millis(1);
+    let grace = if echo {
+        Duration::ZERO
+    } else {
+        Duration::from_millis(1)
+    };
     let grace_end = Instant::now() + grace;
     while used < buffer.len() {
         let timeout = if Instant::now() < grace_end {
