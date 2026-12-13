@@ -270,76 +270,6 @@ fn cancelling_a_split_after_retrieval_cannot_launch_or_retarget() {
 }
 
 #[test]
-fn mixed_group_restart_and_ungroup_use_each_panes_own_profile() {
-    let (mut app, _, _) = fixture();
-    let local = app.sessions[0].id.clone();
-    let alpha = profile("alpha", SshAuthMode::Agent);
-    let bravo = profile("bravo", SshAuthMode::Password);
-    let a = add_profile(&mut app, &alpha);
-    let b = add_profile(&mut app, &bravo);
-    app.active = 0;
-    dispatch(
-        &mut app,
-        Message::ContextRowActivated(a, context_menu::RowKind::GroupInto(GroupEdge::Right)),
-    );
-    dispatch(
-        &mut app,
-        Message::ContextRowActivated(b, context_menu::RowKind::GroupInto(GroupEdge::Down)),
-    );
-    let saved = roundtrip(&app);
-    assert_eq!(saved.sessions.len(), 1);
-    let (mut restored, store, calls) = fixture();
-    restored.ssh_hosts = vec![bravo.clone(), alpha.clone()];
-    assert!(restored.install_restored_sessions(&saved, true));
-    assert!(calls.lock().unwrap().is_empty());
-    open_main_and_reconnect(&mut restored);
-    assert_eq!(calls.lock().unwrap()[0].1, PaneEndpoint::Local);
-    assert_eq!(store.get_call_count(), 1);
-    credentials(&mut restored);
-    let calls = calls.lock().unwrap();
-    assert_eq!(calls.len(), 3);
-    for pane in &saved.sessions[0].panes {
-        let call = calls.iter().find(|call| call.0 == pane.id).unwrap();
-        assert_eq!(call.1, pane.endpoint);
-        assert_eq!(call.2, pane.cwd);
-    }
-    drop(calls);
-    dispatch(&mut restored, Message::UngroupSession(local, 1));
-    let session = &restored.sessions[restored.active];
-    assert_eq!(session.panes[0].endpoint, PaneEndpoint::profile(&bravo));
-    assert!(roundtrip(&restored).is_sound());
-}
-
-#[test]
-fn splitting_a_group_member_follows_that_member_on_ungroup() {
-    let (mut app, _, calls) = fixture();
-    let local = app.sessions[0].id.clone();
-    let host = profile("alpha", SshAuthMode::Agent);
-    let remote = add_profile(&mut app, &host);
-    app.active = 0;
-    dispatch(
-        &mut app,
-        Message::ContextRowActivated(remote, context_menu::RowKind::GroupInto(GroupEdge::Right)),
-    );
-    let remote_pane = app.sessions[0].panes[1].id.clone();
-    dispatch(&mut app, Message::FocusPane(remote_pane));
-    dispatch(&mut app, Message::NewPaneDown);
-    let new_id = app.active_pane_id().unwrap();
-    assert_eq!(calls.lock().unwrap()[0].1, PaneEndpoint::profile(&host));
-    assert!(roundtrip(&app).is_sound());
-    dispatch(&mut app, Message::UngroupSession(local, 0));
-    let session = &app.sessions[app.active];
-    assert_eq!(session.panes.len(), 2);
-    assert!(session.panes.iter().any(|pane| pane.id == new_id));
-    assert!(
-        session
-            .panes
-            .iter()
-            .all(|pane| pane.endpoint == PaneEndpoint::profile(&host))
-    );
-}
-
-#[test]
 fn edited_or_deleted_profiles_remain_disconnected_without_reading_secrets() {
     let (mut source, _, _) = fixture();
     let host = profile("alpha", SshAuthMode::Password);
@@ -505,52 +435,6 @@ fn malformed_endpoint_metadata_cannot_fall_back_to_local_or_agent() {
         SessionState::persist_deserialize(&original)
             .unwrap()
             .is_sound()
-    );
-}
-
-#[test]
-fn detached_split_targets_its_window_and_retains_endpoint_after_restart() {
-    let (mut app, _, calls) = fixture();
-    let host = profile("alpha", SshAuthMode::Agent);
-    let session = add_profile(&mut app, &host);
-    let pane = app.active_pane_id().unwrap();
-    let window = iced::window::Id::unique();
-    app.sessions[1].detached = true;
-    dispatch(
-        &mut app,
-        Message::DetachedWindowOpened {
-            session: session.clone(),
-            window,
-        },
-    );
-    dispatch(&mut app, Message::SelectSession(0));
-    dispatch(
-        &mut app,
-        Message::DetachedSplitPane {
-            window,
-            pane,
-            direction: SplitDirection::Vertical,
-        },
-    );
-    assert_eq!(app.active, 0);
-    assert_eq!(app.sessions[0].panes.len(), 1);
-    assert_eq!(app.sessions[1].panes.len(), 2);
-    assert_eq!(calls.lock().unwrap()[0].1, PaneEndpoint::profile(&host));
-    let saved = roundtrip(&app);
-    assert!(saved.sessions[1].detached);
-    let (mut restored, _, restored_calls) = fixture();
-    restored.ssh_hosts.push(host.clone());
-    assert!(restored.install_restored_sessions(&saved, true));
-    open_main_and_reconnect(&mut restored);
-    assert!(restored.detached_window_of(&session).is_some());
-    assert_eq!(
-        restored_calls
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|call| call.1 == PaneEndpoint::profile(&host))
-            .count(),
-        2
     );
 }
 

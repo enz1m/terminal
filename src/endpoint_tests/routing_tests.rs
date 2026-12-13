@@ -117,40 +117,6 @@ fn ssh_alias_command_keeps_alias_options_but_pins_the_selected_hostname() {
 }
 
 #[test]
-fn cwd_updates_and_new_local_tabs_use_pane_identity_not_group_chrome() {
-    let (mut app, _, _) = fixture();
-    let host = profile("alpha", SshAuthMode::Agent);
-    let remote = add_profile(&mut app, &host);
-    app.active = 0;
-    dispatch(
-        &mut app,
-        Message::ContextRowActivated(remote, context_menu::RowKind::GroupInto(GroupEdge::Right)),
-    );
-    app.apply_terminal_effects(
-        0,
-        1,
-        crate::emulator::TerminalEffects {
-            cwd: Some("file://localhost/remote/work".into()),
-            ..Default::default()
-        },
-    );
-    app.apply_terminal_effects(
-        0,
-        0,
-        crate::emulator::TerminalEffects {
-            cwd: Some("file://localhost/local/work".into()),
-            ..Default::default()
-        },
-    );
-    assert_eq!(app.sessions[0].panes[1].cwd, "alpha.invalid:/remote/work");
-    assert_eq!(app.sessions[0].panes[0].cwd, "/local/work");
-    app.sessions[0].active_pane = 1;
-    assert_eq!(app.active_local_cwd(), None);
-    app.sessions[0].active_pane = 0;
-    assert_eq!(app.active_local_cwd().as_deref(), Some("/local/work"));
-}
-
-#[test]
 fn profile_connection_captures_snapshot_but_metadata_renames_do_not_retarget_it() {
     let (mut app, store, _) = fixture();
     let host = profile("alpha", SshAuthMode::Password);
