@@ -1,6 +1,5 @@
 use super::*;
 use crate::model::{SessionStatus, SshAuthMode, SshHostRecord};
-use crate::pane_group::{GroupEdge, group_into, ungroup};
 use crate::{App, Message, failed_pane, scripted_pane, settings_store};
 use enzui_core::persist::{InMemoryBackend, LoadOutcome};
 use iced_test::futures::futures::StreamExt;

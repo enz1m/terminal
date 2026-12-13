@@ -1,2 +1,0 @@
-//! Scrollback bounds.
-use super::*;

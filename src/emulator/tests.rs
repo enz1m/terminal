@@ -20,9 +20,6 @@ mod deferred_tests;
 #[path = "tests/osc_tests.rs"]
 mod osc_tests;
 
-#[path = "tests/scrollback_tests.rs"]
-mod scrollback_tests;
-
 fn screen(rows: usize, cols: usize) -> Screen {
     let mut screen = Screen::new(Arc::new(AtomicU64::new(0)));
     screen.resize(rows, cols);
