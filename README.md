@@ -25,6 +25,17 @@ Click a screenshot to enlarge. Images use isolated example data and shared enzUI
 - Native PTYs, scrollback, selection, clipboard and links.
 - SSH profiles with strict host trust and private credentials.
 
+## Install with Flatpak
+
+Run these commands on an x86-64 Linux desktop with Flatpak.
+
+```sh
+flatpak remote-add --user --if-not-exists enzimos https://flatpak.enzim.dev/enzimos.flatpakrepo
+flatpak install --user enzimos io.github.enzui.Terminal
+```
+
+If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
+
 ## Build and run
 
 Use Rust **1.99.1** (minimum **1.95**), a C/C++ toolchain and pkg-config.
