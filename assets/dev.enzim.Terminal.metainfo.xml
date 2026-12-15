@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.enzui.Terminal</id>
+  <id>dev.enzim.Terminal</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Terminal</name>
@@ -17,11 +17,11 @@
       <li>Store eligible pinned output only through the desktop Secret Service.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Terminal.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Terminal.desktop</launchable>
   <provides>
     <binary>terminal-emulator</binary>
   </provides>
-  <icon type="stock">io.github.enzui.Terminal</icon>
+  <icon type="stock">dev.enzim.Terminal</icon>
   <categories>
     <category>System</category>
     <category>TerminalEmulator</category>
@@ -38,6 +38,7 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.17" date="2026-12-15"><description><p>The app ID is now dev.enzim.Terminal.</p></description></release>
     <release version="0.1.16" date="2026-12-12">
       <description><p>Scrollback uses less memory, plain output is processed faster, and Tab moves keyboard focus between panes and window controls. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
     </release>

@@ -2,7 +2,7 @@
 
 use enzui_widgets::app_shell::{DesktopApplicationIdentity, ShellLayout, enz_window_settings_for};
 
-pub(crate) const APP_ID: &str = "io.github.enzui.Terminal";
+pub(crate) const APP_ID: &str = "dev.enzim.Terminal";
 
 pub(crate) fn app_identity() -> &'static DesktopApplicationIdentity {
     static IDENTITY: std::sync::OnceLock<DesktopApplicationIdentity> = std::sync::OnceLock::new();

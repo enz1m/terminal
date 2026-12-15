@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Terminal",
+  "app-id": "dev.enzim.Terminal",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -40,10 +40,10 @@
       "build-commands": [
         "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin terminal-emulator",
         "install -Dm755 target/release/terminal-emulator /app/bin/terminal-emulator",
-        "install -Dm644 assets/io.github.enzui.Terminal.desktop /app/share/applications/io.github.enzui.Terminal.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Terminal.metainfo.xml /app/share/metainfo/io.github.enzui.Terminal.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Terminal.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Terminal.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Terminal/LICENSE"
+        "install -Dm644 assets/dev.enzim.Terminal.desktop /app/share/applications/dev.enzim.Terminal.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Terminal.metainfo.xml /app/share/metainfo/dev.enzim.Terminal.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Terminal.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Terminal.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Terminal/LICENSE"
       ],
       "sources": [
         {
@@ -54,7 +54,7 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.16/terminal-cargo-vendor-0.1.16.tar.xz",
+          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.17/terminal-cargo-vendor-0.1.17.tar.xz",
           "sha256": "35a6dad3ca498190ff0f3c3c1fcde785a64c600cea0405ff76c21b74f198770e",
           "strip-components": 1
         },

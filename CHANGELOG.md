@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17 — 2026-12-15
+
+- The app ID is now dev.enzim.Terminal.
+
 ## 0.1.9 — 2026-12-02
 
 - Find text in long terminal sessions faster, including overlapping matches with Unicode text.
