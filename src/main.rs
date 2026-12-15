@@ -1,4 +1,4 @@
-//! terminal-emulator — enzUI-ICED application.
+//! enzim-terminal — enzUI-ICED application.
 //!
 //! A cmux-style tabbed terminal: a left sidebar of named sessions beside a live
 //! PTY-backed terminal content area. Built on the iced-based enzUI framework.
@@ -445,7 +445,7 @@ use ssh_credentials::{
 };
 // Raw iced primitives that have NO framework replacement in this file:
 //   * `container`/`column`/`row`/`Space` — layout primitives, not styled
-//     widgets; files-app (the zero-literal reference) keeps these too.
+//     widgets; enzim-files (the zero-literal reference) keeps these too.
 //
 // The titlebar reads the shell's own resolved `ShellGeometry::sidebar` through
 // `.titlebar_with_geometry(..)` rather than wrapping itself in `responsive` to
@@ -479,12 +479,12 @@ fn localized_main() -> iced::Result {
     let launch_directory = match launch_directory::parse(std::env::args_os().skip(1)) {
         Ok(directory) => directory,
         Err(error) => {
-            eprintln!("terminal-emulator: {error}");
+            eprintln!("enzim-terminal: {error}");
             std::process::exit(2);
         }
     };
     enzui_core::crash_report::CrashReporter::for_app(
-        "terminal-emulator",
+        "enzim-terminal",
         env!("CARGO_PKG_VERSION"),
     );
     // Process-global environment is startup input, not application state. Read

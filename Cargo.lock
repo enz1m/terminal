@@ -4440,7 +4440,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "terminal-emulator"
+name = "enzim-terminal"
 version = "0.1.17"
 dependencies = [
  "alacritty_terminal",

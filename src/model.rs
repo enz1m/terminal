@@ -519,7 +519,7 @@ impl Settings {
 /// Modelled as an enum carrying its own data so that invalid combinations are
 /// **unrepresentable**: a `KeyFile` with no key path, or an `Agent` carrying a
 /// plaintext password, cannot be expressed.  This is the same shape
-/// `remote-app` uses for `ForwardKind::{Local(Dest), Remote(Dest), Dynamic}`.
+/// `enzim-remote` uses for `ForwardKind::{Local(Dest), Remote(Dest), Dynamic}`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum SshAuthMode {
     /// Password authentication. The secret is deliberately not part of this

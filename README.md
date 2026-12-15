@@ -56,7 +56,7 @@ Use `cargo build --release --locked` for an optimized binary.
 
 ## Files and desktop integration
 
-Use `terminal-emulator --working-directory /absolute/path` to open a project directory. This accepts a directory as data, not a shell command. Terminal does not register as a document editor.
+Use `enzim-terminal --working-directory /absolute/path` to open a project directory. This accepts a directory as data, not a shell command. Terminal does not register as a document editor.
 
 ## Requirements and limits
 

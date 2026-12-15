@@ -5,7 +5,7 @@
 //! (recorded per test under *Sabotage*). None of them could be run in this
 //! session: the shared app target's `enzui_core` rlib does not link
 //! (`rust-lld: undefined hidden symbol`, reproduced on a plain
-//! `cargo build --bin terminal-emulator`, and on `calendar-app` at the same
+//! `cargo build --bin enzim-terminal`, and on `enzim-calendar` at the same
 //! time), so these are calibrated at source level and carry **no runtime
 //! green claim**.
 

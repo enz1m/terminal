@@ -160,5 +160,5 @@ pub(crate) fn release_chrome_focus_task() -> Task<Message> {
 /// `docs/widgets.md` documents for focusing a search surface on its opening
 /// transition.
 pub(crate) fn find_field_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("terminal-emulator.find.query")
+    iced::advanced::widget::Id::new("enzim-terminal.find.query")
 }

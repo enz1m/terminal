@@ -7,7 +7,7 @@
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "terminal-emulator",
+  "command": "enzim-terminal",
   "finish-args": [
     "--socket=wayland",
     "--device=dri",
@@ -38,8 +38,8 @@
       "name": "terminal",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin terminal-emulator",
-        "install -Dm755 target/release/terminal-emulator /app/bin/terminal-emulator",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-terminal",
+        "install -Dm755 target/release/enzim-terminal /app/bin/enzim-terminal",
         "install -Dm644 assets/dev.enzim.Terminal.desktop /app/share/applications/dev.enzim.Terminal.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Terminal.metainfo.xml /app/share/metainfo/dev.enzim.Terminal.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Terminal.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Terminal.svg",

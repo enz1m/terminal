@@ -1,6 +1,6 @@
 [package]
 repository = "https://github.com/enz1m/terminal"
-name = "terminal-emulator"
+name = "enzim-terminal"
 version = "0.1.17"
 authors = ["enzUI contributors"]
 edition = "2024"
@@ -19,7 +19,7 @@ center = ["dep:enzui-agent", "dep:serde", "dep:serde_json"]
 native-invalidation-acceptance = ["enzui-core/native-invalidation"]
 
 [[bin]]
-name = "terminal-emulator"
+name = "enzim-terminal"
 path = "src/main.rs"
 
 

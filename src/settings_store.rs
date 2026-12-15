@@ -347,7 +347,7 @@ pub(crate) fn store_with_resolver(resolver: &XdgResolver) -> Store<AppPreference
     match FileBackend::xdg_with_resolver(
         resolver,
         PersistenceKind::Config,
-        "terminal-emulator",
+        "enzim-terminal",
         "settings.json",
         RAW_BYTE_LIMIT,
     )

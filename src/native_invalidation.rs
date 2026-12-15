@@ -17,7 +17,7 @@ pub(super) struct NativeAcceptance {
 
 impl NativeAcceptance {
     pub(super) fn from_env() -> Option<Self> {
-        match Controller::from_env("terminal-emulator", SOURCE_ID) {
+        match Controller::from_env("enzim-terminal", SOURCE_ID) {
             Ok(controller) => controller.map(|controller| Self {
                 controller,
                 ready: false,

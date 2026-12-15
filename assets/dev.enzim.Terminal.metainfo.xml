@@ -19,7 +19,7 @@
   </description>
   <launchable type="desktop-id">dev.enzim.Terminal.desktop</launchable>
   <provides>
-    <binary>terminal-emulator</binary>
+    <binary>enzim-terminal</binary>
   </provides>
   <icon type="stock">dev.enzim.Terminal</icon>
   <categories>

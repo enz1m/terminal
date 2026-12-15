@@ -1,4 +1,4 @@
-//! Adaptive Settings presentation lifecycle for terminal-emulator.
+//! Adaptive Settings presentation lifecycle for enzim-terminal.
 //!
 //! Owns the `ModalPresentation<()>` retention, the probe/render presentation
 //! resolver and the modal-host placement/settlement wiring, keeping the
@@ -234,7 +234,7 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     .step(1)
     .value_text(font_size_label)
     .id(iced::advanced::widget::Id::new(
-        "terminal-emulator/settings/font-size",
+        "enzim-terminal/settings/font-size",
     ))
     // The row paints the title; a stepper caption repeated it above the control.
     .aria_label(crate::i18n::label(SETTINGS_ROWS[1]))
@@ -284,7 +284,7 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // #4 doc: the `.id(..)` is what makes SetValue/Increment/Decrement
     // routable; anonymous SpinButtons drop AT-routed edits silently.
     .id(iced::advanced::widget::Id::new(
-        "terminal-emulator/settings/scrollback",
+        "enzim-terminal/settings/scrollback",
     ))
     // preferences_row `.control` cannot rename an opaque element; the
     // caller owns the accessible name. Match the row title so screen

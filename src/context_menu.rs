@@ -59,7 +59,7 @@
 //!    grouping section; the resulting eleven-row menu never changes shape.
 //!
 //! Absence is the right answer when a row is *meaningless* for the target
-//! (sibling remote-app hides `Wake (WoL)` for a profile with no MAC — there is
+//! (sibling enzim-remote hides `Wake (WoL)` for a profile with no MAC — there is
 //! no such thing as waking it). It is the wrong answer when a row is merely
 //! *unavailable right now*, which is what all three of these are. `enz_menu`
 //! draws a disabled row dimmed and skips it during roving-focus navigation, so
@@ -78,7 +78,7 @@ use crate::App;
 /// width is driven by its own longest label (`Re-dock tab`) plus the icon
 /// gutter, not by a scale rung: `SizingTokens` has sidebar (260), dialog
 /// (360/460/640) and container (480+) widths, none of which describe a popover
-/// this narrow. 200 is the hug floor the sibling music-app and remote-app use
+/// this narrow. 200 is the hug floor the sibling enzim-music and enzim-remote use
 /// for the same surface.
 pub(crate) const MENU_WIDTH: f32 = 200.0;
 
@@ -287,7 +287,7 @@ impl RowKind {
 ///
 /// The session rows with both label flips, keyed
 /// entries, group separators, a destructive `Close tab`, genuinely disabled
-/// rows, roving focus — and, unlike remote-app (whose doc claimed an Escape it
+/// rows, roving focus — and, unlike enzim-remote (whose doc claimed an Escape it
 /// never implemented), **a real Escape**, checked ahead of the session-rename
 /// and pane-rename handlers. What the bare layer still left missing:
 ///

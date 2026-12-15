@@ -172,5 +172,5 @@ fn attachment_storage() -> Option<PathBuf> {
                 .map(|home| PathBuf::from(home).join(".local/share"))
                 .filter(|path| path.is_absolute())
         })
-        .map(|root| root.join("terminal-emulator/Imported attachments"))
+        .map(|root| root.join("enzim-terminal/Imported attachments"))
 }
