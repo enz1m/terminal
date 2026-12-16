@@ -38,6 +38,7 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.18" date="2026-12-16"><description><p>The app command is now enzim-terminal, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.17" date="2026-12-15"><description><p>The app ID is now dev.enzim.Terminal.</p></description></release>
     <release version="0.1.16" date="2026-12-12">
       <description><p>Scrollback uses less memory, plain output is processed faster, and Tab moves keyboard focus between panes and window controls. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>

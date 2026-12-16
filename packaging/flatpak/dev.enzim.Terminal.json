@@ -54,8 +54,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.17/terminal-cargo-vendor-0.1.17.tar.xz",
-          "sha256": "35a6dad3ca498190ff0f3c3c1fcde785a64c600cea0405ff76c21b74f198770e",
+          "url": "https://github.com/enz1m/terminal/releases/download/v0.1.18/terminal-cargo-vendor-0.1.18.tar.xz",
+          "sha256": "cd52c4f9fb49babb6039e16f9d87c52bb7dec9bb32aa1ec30da8a3cfb0261a79",
           "strip-components": 1
         },
         {
