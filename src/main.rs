@@ -483,10 +483,7 @@ fn localized_main() -> iced::Result {
             std::process::exit(2);
         }
     };
-    enzui_core::crash_report::CrashReporter::for_app(
-        "enzim-terminal",
-        env!("CARGO_PKG_VERSION"),
-    );
+    enzui_core::crash_report::CrashReporter::for_app("enzim-terminal", env!("CARGO_PKG_VERSION"));
     // Process-global environment is startup input, not application state. Read
     // the capture flag once, before iced starts worker threads, then pass the
     // resolved setting into every state construction.
