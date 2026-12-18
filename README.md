@@ -2,6 +2,8 @@
 
 Run local shells and SSH sessions in a native terminal. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Terminal on enzim.dev](https://enzim.dev/apps/terminal)
+
 <table>
   <tr>
     <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Terminal — Local shell · light"></a><br><sub>Local shell · light</sub></td>
