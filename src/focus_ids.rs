@@ -4,6 +4,10 @@ use crate::{FIND_PLACEHOLDER, Message};
 use iced::Task;
 use iced::advanced::widget::{Id, Operation, operation::Focusable};
 
+pub(crate) fn grid(pane: &str) -> Id {
+    Id::from(format!("terminal-grid-{pane}"))
+}
+
 pub(crate) const SIDEBAR_ACTIONS_ID_PREFIX: &str = "terminal-sidebar-actions";
 
 pub(crate) fn new_local_titlebar_id(in_sidebar: bool) -> Id {
@@ -156,5 +160,5 @@ pub(crate) fn release_chrome_focus_task() -> Task<Message> {
 /// `docs/widgets.md` documents for focusing a search surface on its opening
 /// transition.
 pub(crate) fn find_field_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::new("terminal-emulator.find.query")
+    iced::advanced::widget::Id::new("enzim-terminal.find.query")
 }

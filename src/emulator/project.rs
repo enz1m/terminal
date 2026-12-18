@@ -453,15 +453,21 @@ fn project_row_impl<'a, const TEXT_ONLY: bool>(
     }
 }
 
-/// A row that scrolled off, kept compactly: plain cells with no per-cell
-/// allocation, and the rare cells with combining marks or a link in a side
-/// table. Copying and dropping a row costs a few allocations, not one per
-/// cell.
-type RetainedExtras = Box<[(Box<[char]>, Option<Hyperlink>)]>;
+type RetainedExtra = (Box<[char]>, Option<Hyperlink>);
+const INLINE_BYTES: usize = 24;
 
-pub(crate) struct RetainedRow {
-    cells: Box<[RetainedCell]>,
-    extras: RetainedExtras,
+pub(crate) struct RetainedRow(RowStorage);
+
+enum RowStorage {
+    Short {
+        bytes: [u8; INLINE_BYTES],
+        len: u8,
+    },
+    Plain(Box<[u8]>),
+    Styled {
+        cells: Box<[RetainedCell]>,
+        extras: Box<[RetainedExtra]>,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -504,8 +510,30 @@ impl RetainedRow {
                     || cell.fg != blank.fg
             })
             .map_or(0, |last| last + 1);
+        let cells = &cells[..keep];
+        if cells.iter().all(|cell| {
+            cell.c.is_ascii()
+                && cell.extra.is_none()
+                && cell.flags == blank.flags
+                && cell.fg == blank.fg
+                && cell.bg == blank.bg
+        }) {
+            let mut bytes = [0; INLINE_BYTES];
+            if keep <= bytes.len() {
+                for (byte, cell) in bytes.iter_mut().zip(cells) {
+                    *byte = cell.c as u8;
+                }
+                return Self(RowStorage::Short {
+                    bytes,
+                    len: keep as u8,
+                });
+            }
+            return Self(RowStorage::Plain(
+                cells.iter().map(|cell| cell.c as u8).collect(),
+            ));
+        }
         let mut extras = Vec::new();
-        let cells = cells[..keep]
+        let cells = cells
             .iter()
             .map(|cell| {
                 let mut extra = 0;
@@ -525,10 +553,10 @@ impl RetainedRow {
                 }
             })
             .collect();
-        Self {
+        Self(RowStorage::Styled {
             cells,
             extras: extras.into_boxed_slice(),
-        }
+        })
     }
 
     pub(crate) fn project_text(&self, cols: usize) -> String {
@@ -536,35 +564,57 @@ impl RetainedRow {
     }
 
     pub(crate) fn views(&self) -> impl Iterator<Item = CellView<'_>> {
-        self.cells.iter().map(|cell| {
-            let (zerowidth, link) = match cell.extra {
-                0 => (&[][..], None),
-                n => {
-                    let (zerowidth, link) = &self.extras[usize::from(n) - 1];
-                    (&zerowidth[..], link.clone())
+        let (plain, cells, extras): (&[u8], &[RetainedCell], &[RetainedExtra]) = match &self.0 {
+            RowStorage::Short { bytes, len } => (&bytes[..usize::from(*len)], &[], &[]),
+            RowStorage::Plain(bytes) => (bytes, &[], &[]),
+            RowStorage::Styled { cells, extras } => (&[], cells, extras),
+        };
+        let blank = Cell::default();
+        plain
+            .iter()
+            .map(move |&byte| CellView {
+                c: char::from(byte),
+                zerowidth: &[],
+                fg: blank.fg,
+                bg: blank.bg,
+                flags: blank.flags,
+                link: None,
+            })
+            .chain(cells.iter().map(move |cell| {
+                let (zerowidth, link) = match cell.extra {
+                    0 => (&[][..], None),
+                    n => {
+                        let (zerowidth, link) = &extras[usize::from(n) - 1];
+                        (&zerowidth[..], link.clone())
+                    }
+                };
+                CellView {
+                    c: cell.c,
+                    zerowidth,
+                    fg: cell.fg,
+                    bg: cell.bg,
+                    flags: cell.flags,
+                    link,
                 }
-            };
-            CellView {
-                c: cell.c,
-                zerowidth,
-                fg: cell.fg,
-                bg: cell.bg,
-                flags: cell.flags,
-                link,
-            }
-        })
+            }))
     }
 
     /// The same row with its links dropped.
     pub(crate) fn without_links(&self) -> Self {
-        Self {
-            cells: self.cells.clone(),
-            extras: self
-                .extras
-                .iter()
-                .map(|(zerowidth, _)| (zerowidth.clone(), None))
-                .collect(),
-        }
+        Self(match &self.0 {
+            RowStorage::Short { bytes, len } => RowStorage::Short {
+                bytes: *bytes,
+                len: *len,
+            },
+            RowStorage::Plain(bytes) => RowStorage::Plain(bytes.clone()),
+            RowStorage::Styled { cells, extras } => RowStorage::Styled {
+                cells: cells.clone(),
+                extras: extras
+                    .iter()
+                    .map(|(zerowidth, _)| (zerowidth.clone(), None))
+                    .collect(),
+            },
+        })
     }
 }
 

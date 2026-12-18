@@ -741,7 +741,7 @@ pub(crate) fn store_with_resolver(resolver: &XdgResolver) -> Store<SessionState>
     match FileBackend::xdg_with_resolver(
         resolver,
         PersistenceKind::State,
-        "terminal-emulator",
+        "enzim-terminal",
         "sessions.json",
         RAW_BYTE_LIMIT,
     )

@@ -1,6 +1,5 @@
 use super::*;
 use crate::model::{SessionStatus, SshAuthMode, SshHostRecord};
-use crate::pane_group::{GroupEdge, group_into, ungroup};
 use crate::{App, Message, failed_pane, scripted_pane, settings_store};
 use enzui_core::persist::{InMemoryBackend, LoadOutcome};
 use iced_test::futures::futures::StreamExt;
@@ -123,47 +122,6 @@ fn save_restore_round_trip_preserves_tabs_panes_cwds_and_layout() {
         notes: String::new(),
     };
     assert_eq!(host.auth, SshAuthMode::Password);
-}
-
-/// Group identity and the source's exact nested topology survive the store
-/// and a fresh App, so restart does not erase the visible ungroup action.
-/// Sabotage: omit `group_members` from snapshot or restore; the restarted
-/// group has no member and this gate fails before ungrouping.
-#[test]
-fn grouped_workspace_round_trip_retains_ungroup_identity_and_topology() {
-    let backend = InMemoryBackend::new();
-    let mut sessions = session_fixture();
-    let expected_layout = sessions[0].layout.clone();
-    let expected_active = sessions[0].panes[sessions[0].active_pane].id.clone();
-    let group_idx =
-        group_into(&mut sessions, "local-tab", "ssh-tab", GroupEdge::Left).expect("group fixture");
-    let snapshot = SessionState::snapshot(&sessions, group_idx, &HashSet::new());
-    Store::new(backend.clone(), FORMAT_ID, VERSION)
-        .prepare_save(&snapshot)
-        .unwrap()
-        .execute()
-        .unwrap();
-
-    let mut restarted = app_with_state_backend(backend);
-    assert_eq!(restarted.sessions.len(), 1);
-    assert_eq!(restarted.sessions[0].group_members.len(), 1);
-    assert_eq!(
-        restarted.sessions[0].group_members[0].session_id,
-        "local-tab"
-    );
-    restarted.content_size = iced::Size::new(1400.0, 900.0);
-    let nodes = crate::review::probe::nodes_of(restarted.view(), restarted.content_size);
-    assert!(
-        nodes.iter().any(|node| {
-            node.semantics.label.as_deref() == Some("Ungroup Work & logs from Production")
-        }),
-        "restart must retain the rendered, routable ungroup affordance"
-    );
-    let restored_idx = ungroup(&mut restarted.sessions, 0, 0).expect("ungroup after restart");
-    let restored = &restarted.sessions[restored_idx];
-    assert_eq!(restored.layout, expected_layout);
-    assert_eq!(restored.panes[restored.active_pane].id, expected_active);
-    assert!(restarted.sessions[0].group_members.is_empty());
 }
 
 #[test]

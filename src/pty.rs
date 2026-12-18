@@ -857,8 +857,6 @@ mod reader;
 pub(crate) use reader::ReaderBody;
 #[cfg(test)]
 pub(crate) use reader::real_hup_ignoring_pair_and_cmd;
-#[cfg(test)]
-pub(crate) use reader::run_reader_loop;
 pub(crate) use reader::{default_reader_spawner, shell_single_quote, spawn_reader_thread_with};
 
 #[cfg(target_os = "linux")]

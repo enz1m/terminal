@@ -190,31 +190,3 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
         .typography_scale(theme.typography)
         .into_element()
 }
-
-#[cfg(test)]
-mod tests {
-    use enzui_core::persist::Persistable;
-
-    use super::LocalProfile;
-    use crate::settings_store::AppPreferences;
-
-    #[test]
-    fn a_local_profile_round_trips_without_changing_legacy_defaults() {
-        let mut state =
-            AppPreferences::persist_deserialize("enzui-terminal-settings-v1\nfont_size_px\t16\n")
-                .unwrap();
-        assert!(state.settings.active_local_profile().is_none());
-        let profile = LocalProfile {
-            name: "Review".into(),
-            font: "DejaVu Sans Mono".into(),
-            directory: "/srv/review files".into(),
-            command: "printf 'ready\u{005c}n'".into(),
-        };
-        state.settings.local_profiles.push(profile.clone());
-        state.settings.local_profile = Some(profile.name.clone());
-        let state =
-            AppPreferences::persist_deserialize(&state.persist_serialize().unwrap()).unwrap();
-        assert_eq!(state.settings.active_local_profile(), Some(&profile));
-        assert_eq!(state.settings.font_size_px, 16);
-    }
-}

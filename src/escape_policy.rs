@@ -413,6 +413,15 @@ impl StringSequenceGuard {
     /// Classifies `bytes` into runs to feed and runs to drop, advancing the
     /// guard's cross-chunk state. Ranges tile `bytes` in order.
     pub(crate) fn split(&mut self, bytes: &[u8]) -> Vec<Segment> {
+        if matches!(self.phase, Phase::Ground)
+            && self.utf8_remaining == 0
+            && !self.after_c2
+            && !bytes.is_empty()
+            && bytes.is_ascii()
+            && memchr::memchr(ESC, bytes).is_none()
+        {
+            return vec![Segment::Feed(0..bytes.len())];
+        }
         let mut segments = Vec::new();
         let mut cut = 0usize;
         let mut index = 0usize;

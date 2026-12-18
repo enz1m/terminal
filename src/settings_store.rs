@@ -35,6 +35,7 @@ const MAX_CANONICAL_BODY_BYTES: usize = b"enzui-terminal-settings-v1\n".len()
     + 2 * MAX_HOST_TEXT_BYTES
     + MAX_HOSTS * (b"ssh_host\t".len() + 8 + 1 + 5 + 8)
     + MAX_PROFILES * (b"local_profile\t\t\t\t\n".len() + 2 * PROFILE_TEXT_LIMIT)
+    + b"sidebar_shown\tfalse\n".len()
     + b"active_local_profile\t\n".len()
     + 2 * FIELD_LIMITS[0];
 const _: () = assert!(MAX_CANONICAL_BODY_BYTES <= MAX_DOCUMENT_BYTES);
@@ -139,6 +140,7 @@ impl Persistable for AppPreferences {
             self.settings.clamped_scrollback(),
             hex(self.settings.color_scheme.as_bytes()),
         ));
+        body.push_str(&format!("sidebar_shown\t{}\n", self.settings.sidebar_shown));
         let sequence = self.ssh_host_seq.max(
             crate::ssh_host_ids::validate(&self.ssh_hosts)
                 .map_err(|error| error.summary().to_owned())?,
@@ -222,6 +224,11 @@ impl Persistable for AppPreferences {
                 "color_scheme" => {
                     if let Some(id) = unhex(raw) {
                         value.settings.color_scheme = id;
+                    }
+                }
+                "sidebar_shown" => {
+                    if let Ok(shown) = raw.parse() {
+                        value.settings.sidebar_shown = shown;
                     }
                 }
                 "active_local_profile" => {
@@ -340,7 +347,7 @@ pub(crate) fn store_with_resolver(resolver: &XdgResolver) -> Store<AppPreference
     match FileBackend::xdg_with_resolver(
         resolver,
         PersistenceKind::Config,
-        "terminal-emulator",
+        "enzim-terminal",
         "settings.json",
         RAW_BYTE_LIMIT,
     )
@@ -364,25 +371,4 @@ fn unhex(value: &str) -> Option<String> {
         .map(|i| u8::from_str_radix(&value[i..i + 2], 16).ok())
         .collect();
     String::from_utf8(bytes?).ok()
-}
-
-#[cfg(test)]
-mod tests {
-
-    use enzui_core::persist::{BackendLoad, PersistBackend};
-
-    struct FailingBackend;
-    impl PersistBackend for FailingBackend {
-        fn load_raw(&self, _: &str, _: u32) -> BackendLoad {
-            BackendLoad::Absent
-        }
-        fn save_raw(
-            &self,
-            _: &str,
-            _: u32,
-            _: &str,
-        ) -> Result<(), enzui_core::persist::PersistError> {
-            Err(enzui_core::persist::PersistError::new("disk full"))
-        }
-    }
 }

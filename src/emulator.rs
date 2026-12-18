@@ -820,7 +820,10 @@ impl Screen {
             return;
         }
         let cols = self.term.columns();
-        for cells in std::mem::take(&mut self.scrolled) {
+        // Rows displaced within this same parse pass never need a projection source.
+        let skip = self.scrolled.len().saturating_sub(self.max_scrollback);
+        self.pending_effects.coordinates_invalidated |= skip != 0;
+        for (index, cells) in std::mem::take(&mut self.scrolled).into_iter().enumerate() {
             self.scrollback_counter = match self.scrollback_counter.checked_add(1) {
                 Some(next) => next,
                 None => {
@@ -829,6 +832,9 @@ impl Screen {
                     1
                 }
             };
+            if index < skip {
+                continue;
+            }
             self.scrollback.push_back(ScrollbackRow::new(
                 cells,
                 self.scrollback_counter,

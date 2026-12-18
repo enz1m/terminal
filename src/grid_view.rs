@@ -112,7 +112,7 @@ impl CellGeometry {
 /// are raw 24-bit RGB values that arrive from the PTY / SGR escape sequences and
 /// the selected colour-scheme (Dracula, Solarized, …). They are *terminal
 /// content*, not app chrome, so no `Palette` token expresses them — the same
-/// class as task-manager-app's per-resource identity accents. `Color::from_rgb8`
+/// class as enzim-task-manager's per-resource identity accents. `Color::from_rgb8`
 /// here converts that raw `(u8, u8, u8)` data into an iced colour; it is never a
 /// hand-picked UI colour.
 pub(crate) fn rgb(c: (u8, u8, u8)) -> Color {

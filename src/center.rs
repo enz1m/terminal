@@ -143,7 +143,7 @@ impl App {
         };
         match CenterHost::spawn(provision, metadata(), registry()) {
             Ok(host) => self.center = Some(host),
-            Err(error) => eprintln!("terminal-emulator: center connector disabled: {error}"),
+            Err(error) => eprintln!("enzim-terminal: center connector disabled: {error}"),
         }
     }
 

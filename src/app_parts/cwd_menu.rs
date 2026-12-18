@@ -35,7 +35,7 @@ impl App {
     /// which is the worst kind of bug to meet in a screenshot.
     ///
     /// This also covers the LABEL flips, which is what makes it visible here in
-    /// a way it was not in files-app: `Pin tab`/`Unpin tab` and
+    /// a way it was not in enzim-files: `Pin tab`/`Unpin tab` and
     /// `Detach tab`/`Re-dock tab` swap text on the very state their own rows
     /// change, so without this pass a user could click `Pin tab` and watch the
     /// row keep saying `Pin tab`.

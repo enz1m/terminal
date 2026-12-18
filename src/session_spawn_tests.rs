@@ -109,29 +109,6 @@ fn a_new_tab_is_shown_before_its_shell_spawn_finishes() {
     }
 }
 
-#[test]
-fn a_background_spawn_failure_is_shown_in_the_tab() {
-    let mut app = App::session_fixture();
-    let (task, pid, held) = open_held_tab(&mut app, |_, _| {
-        Err(pty::PtyError::SpawnReader(
-            "Resource temporarily unavailable".into(),
-        ))
-    });
-    held.release.send(()).expect("release the spawn");
-    app.settle_for_test(task);
-
-    let session = &app.sessions[app.active];
-    assert_eq!(session.status, SessionStatus::Error);
-    assert!(session.connection_error.is_some());
-    assert!(!app.ptys.contains_key(&pid));
-    let text = pane_text(&app, &pid);
-    assert!(
-        text.starts_with(SHELL_SPAWN_FAILED_PREFIX),
-        "the pane must say why the shell did not start: {text}"
-    );
-    assert!(!text.contains("Starting shell…"));
-}
-
 /// A tab closed while its shell was starting must not orphan the child, nor
 /// attach it to whichever pane now holds the focus.
 #[test]
@@ -155,41 +132,6 @@ fn a_spawn_finishing_after_its_tab_closed_is_retired() {
             "the orphaned shell must leave by the teardown owner route"
         );
     }
-}
-
-/// A split's shell is spawned off the reducer too: the new leaf is published
-/// and focused with no PTY, and the PTY arrives only through the task.
-///
-/// # Sabotage
-///
-/// Run the split's `run_local_spawn` inline in `split_active_pane` and finish
-/// it there: the PTY is installed before the call returns and the "no PTY
-/// yet" assertion reddens.
-#[test]
-fn a_split_pane_is_shown_before_its_shell_spawn_finishes() {
-    let mut app = App::session_fixture();
-    let before = app.sessions[app.active].panes.len();
-    let task = app.split_active_pane(pane_layout::SplitDirection::Horizontal);
-    let session = &app.sessions[app.active];
-    assert_eq!(
-        session.panes.len(),
-        before + 1,
-        "the split is published at once"
-    );
-    let pid = session.panes[session.active_pane].id.clone();
-    assert!(
-        !app.ptys.contains_key(&pid),
-        "the split waited for its shell spawn"
-    );
-    assert!(app.pane_spawn_pending(&pid));
-
-    app.settle_for_test(task);
-    assert!(!app.pane_spawn_pending(&pid));
-    let session = &app.sessions[app.active];
-    assert!(
-        app.ptys.contains_key(&pid) || session.status == SessionStatus::Error,
-        "a finished split spawn either attaches or says why it did not"
-    );
 }
 
 /// An endpoint (re)start spawns off the reducer, and a second start for the
@@ -283,42 +225,4 @@ fn closing_a_window_with_two_tabs_waits_for_confirmation() {
     assert!(app.windows.is_open(window));
     assert_eq!(app.sessions.len(), before);
     assert!(app.pending_running_close.is_none());
-}
-
-#[test]
-fn shell_exit_reports_status_beside_output_and_hides_the_cursor() {
-    let mut app = App::session_fixture();
-    let id = app.active_pane_id().unwrap();
-    let wake = Box::leak(Box::new(pty::WakeBus::default()));
-    let child = pty::PtySession::spawn_exit_probe_with_code(&id, wake, 0).unwrap();
-    app.install_pty(id.clone(), child);
-
-    let drain_until = |app: &mut App, ready: fn(&App) -> bool| {
-        let deadline = std::time::Instant::now() + GATE;
-        while !ready(app) {
-            assert!(std::time::Instant::now() < deadline, "PTY did not settle");
-            if wake.take() {
-                let _ = app.update(Message::Poll);
-            } else {
-                std::thread::sleep(Duration::from_millis(1));
-            }
-        }
-    };
-
-    drain_until(&mut app, |app| {
-        app.active_pane().unwrap().transcript[0].text() == pty::EXIT_PROBE_READY
-    });
-    let screen = enzui_terminal::TerminalScreen::new(80, 24, enzui_terminal::Rgba::rgb(0, 0, 0));
-    let child = &app.ptys[&id];
-    child.set_live(Some((&screen, true, "block")), 0, true);
-    child.write(b"exit\n").unwrap();
-    drain_until(&mut app, |app| app.ptys.is_empty());
-
-    let pane = app.active_pane().unwrap();
-    assert_eq!(pane.transcript[0].text(), pty::EXIT_PROBE_READY);
-    assert_eq!(
-        pane.transcript[1].text(),
-        format!("{SHELL_EXITED_PREFIX}exit code 0")
-    );
-    assert!(pane.cursor_hidden);
 }

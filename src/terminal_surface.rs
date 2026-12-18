@@ -54,13 +54,14 @@ impl App {
             self.terminal_family(),
             (cols, rows),
             terminal_view::Overlays {
-                focused: true,
+                focused: self.grid_has_focus(self.main_window),
                 cursor_visible: !pane.cursor_hidden,
                 selection,
                 window_start_row: win_start,
                 matches: &match_highlights,
             },
             terminal_view::Routes {
+                id: crate::focus_ids::grid(&pane.id),
                 pointer: Some(grid_view::GridPointerHooks {
                     press: Message::GridCellPressed,
                     drag: Message::GridCellDragged,

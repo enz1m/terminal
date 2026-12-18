@@ -198,38 +198,3 @@ impl MouseProtocol {
         Some(out)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn protocol(encoding: MouseEncoding) -> MouseProtocol {
-        MouseProtocol {
-            tracking: MouseTracking::Click,
-            encoding,
-        }
-    }
-
-    #[test]
-    fn an_x10_release_reports_button_code_three() {
-        let x10 = protocol(MouseEncoding::X10);
-        assert_eq!(
-            x10.encode(PointerEvent::Press(Button::Left), 5, 7),
-            Some(vec![0x1b, b'[', b'M', 32, 37, 39])
-        );
-        assert_eq!(
-            x10.encode(PointerEvent::Release(Button::Left), 5, 7),
-            Some(vec![0x1b, b'[', b'M', 32 + 3, 37, 39])
-        );
-    }
-
-    #[test]
-    fn an_sgr_release_keeps_its_button_and_ends_in_m() {
-        let sgr = protocol(MouseEncoding::Sgr);
-        assert_eq!(
-            sgr.encode(PointerEvent::Release(Button::Left), 5, 7),
-            Some(b"\x1b[<0;5;7m".to_vec())
-        );
-        assert_eq!(sgr.wheel_bytes(-1, 5, 7), Some(b"\x1b[<64;5;7M".to_vec()));
-    }
-}

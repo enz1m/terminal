@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <component type="desktop-application">
-  <id>io.github.enzui.Terminal</id>
+  <id>dev.enzim.Terminal</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Terminal</name>
@@ -8,11 +8,11 @@
   <description>
     <p>Use tabs and splits to organize shell and SSH sessions. In the Flatpak, local commands run inside the sandbox using the packaged shell and tools.</p>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Terminal.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Terminal.desktop</launchable>
   <provides>
-    <binary>terminal-emulator</binary>
+    <binary>enzim-terminal</binary>
   </provides>
-  <icon type="stock">io.github.enzui.Terminal</icon>
+  <icon type="stock">dev.enzim.Terminal</icon>
   <categories>
     <category>System</category>
     <category>TerminalEmulator</category>
@@ -25,10 +25,28 @@
     <keyword>ssh</keyword>
   </keywords>
   <content_rating type="oars-1.1" />
-  <developer id="io.github.enzui">
+  <developer id="dev.enzim">
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.19" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
+    <release version="0.1.18" date="2026-12-16"><description><p>The app command is now enzim-terminal, and integration with the desktop uses the dev.enzim service names.</p></description></release>
+    <release version="0.1.17" date="2026-12-15"><description><p>The app ID is now dev.enzim.Terminal.</p></description></release>
+    <release version="0.1.16" date="2026-12-12">
+      <description><p>Scrollback uses less memory, plain output is processed faster, and Tab moves keyboard focus between panes and window controls. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
+    <release version="0.1.15" date="2026-12-12">
+      <description><p>Opens faster and uses less memory.</p></description>
+    </release>
+    <release version="0.1.14" date="2026-12-11">
+      <description><p>The sidebar starts hidden and then remembers whether you left it open.</p></description>
+    </release>
+    <release version="0.1.13" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
+    <release version="0.1.12" date="2026-12-09">
+      <description><p>The sidebar appears the first time you open Terminal. Terminal remembers whether you leave it open or closed.</p></description>
+    </release>
     <release version="0.1.11" date="2026-12-02">
       <description><p>Open a separate terminal with the New Window action. The Flatpak follows your system theme.</p></description>
     </release>
