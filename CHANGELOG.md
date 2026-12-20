@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21 — 2026-12-20
+
+- Open About in Settings to see the app version, licence, website and source code.
+
 ## 0.1.20 — 2026-12-20
 
 - The terminal pane now follows the window corners for a more even border.
