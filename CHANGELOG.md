@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.20 — 2026-12-20
+
+- The terminal pane now follows the window corners for a more even border.
+
 ## 0.1.19 — 2026-12-16
 
 - Screen readers can now see and read the app.
