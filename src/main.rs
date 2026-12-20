@@ -18,6 +18,7 @@
     )
 )]
 
+mod about;
 mod i18n;
 
 mod app_identity;

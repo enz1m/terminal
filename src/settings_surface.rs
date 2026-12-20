@@ -140,7 +140,7 @@ pub(crate) fn settings_dialog_nav(app: &App) -> enzui_widgets::settings_dialog::
     // `.presentation(Adaptive)`). Presentation does NOT affect
     // `resolved_nav()` — `EnzSettingsDialog::resolved_nav` reads
     // `settings_dialog_geometry_sized(window, size)` and the label metrics,
-    // not the presentation field, so at Terminal's two-page label set both
+    // not the presentation field, so at Terminal's label set both
     // resolver arms return `SettingsNav::Tabs`/`Stacked` identically for a
     // given (window, size). What matters here is CENSUS parity: any auditor
     // that scans callers for `.presentation(Adaptive)` must find it on
@@ -154,6 +154,10 @@ pub(crate) fn settings_dialog_nav(app: &App) -> enzui_widgets::settings_dialog::
             Space::new(),
         )
         .page(shortcuts_settings_page(), Space::new())
+        .page(
+            enzui_widgets::about_dialog::about_page().icon("info"),
+            Space::new(),
+        )
         .resolved_nav()
 }
 
@@ -395,19 +399,27 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
             appearance_body,
         )
         .page(shortcuts_settings_page(), shortcuts_body)
+        .page_lazy(
+            enzui_widgets::about_dialog::about_page().icon("info"),
+            || crate::about::INFO.page(Message::AboutLink),
+        )
         .selected(app.settings_page.clone())
         .on_select(Message::SelectSettingsPage)
         .stacked_navigation(app.settings_drilled_in, Message::SettingsBack)
-        .actions([
-            settings_action(
-                SETTINGS_RESET_APPEARANCE_ID,
-                crate::i18n::label("Reset appearance"),
-                || Message::ResetAppearance,
-            ),
-            editable_shortcuts_reset_all_action(|| {
-                Message::EditShortcut(EditableShortcutsEvent::ResetAll)
-            }),
-        ])
+        .actions(
+            [
+                settings_action(
+                    SETTINGS_RESET_APPEARANCE_ID,
+                    crate::i18n::label("Reset appearance"),
+                    || Message::ResetAppearance,
+                ),
+                editable_shortcuts_reset_all_action(|| {
+                    Message::EditShortcut(EditableShortcutsEvent::ResetAll)
+                }),
+            ]
+            .into_iter()
+            .filter(|_| app.settings_page != "about"),
+        )
         .page_id_prefix(SETTINGS_ID_PREFIX);
     let on_done: Box<dyn Fn() -> Message> = Box::new(|| Message::CloseSettings);
     match builder.resolved_presentation() {

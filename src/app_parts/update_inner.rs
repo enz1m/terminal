@@ -363,6 +363,10 @@ impl App {
 
             // ---- Appearance and shortcut settings -------------------------
             Message::ResetAppearance => return self.reduce21_reset_appearance_0(),
+            Message::AboutLink(link) => {
+                link.open();
+                return Task::none();
+            }
             Message::SelectSettingsPage(page) => return self.reduce21_select_settings_page_1(page),
             Message::SettingsBack => self.settings_drilled_in = false,
             Message::EditShortcut(event) => return self.reduce22_edit_shortcut_0(event),

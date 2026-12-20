@@ -4,6 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AboutLink(enzui_widgets::about_dialog::AboutLink),
     PaneInput(operation_origin::OperationOrigin, Box<Message>),
     PanePointer(
         operation_origin::OperationOrigin,
