@@ -14,10 +14,7 @@ impl App {
             // so a mount-time claim would steal the first keystroke of every
             // session from the shell.
             .id(find_field_id())
-            .on_submit(Message::FindNext)
-            // Clearing the field ends the find: the highlights and the
-            // scroll override go with the query.
-            .on_clear(Message::CloseFind);
+            .on_submit(Message::FindNext);
         let on_canvas = self
             .sessions
             .get(self.active)
