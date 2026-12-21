@@ -168,7 +168,9 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
         .iter()
         .map(|s| s.name.to_owned())
         .collect();
-    let current_scheme = color_scheme::find_by_id(app.settings.resolved_color_scheme())
+    let current_scheme = color_scheme::find_by_id(
+        app.settings.resolved_color_scheme_for_mode(enz.mode()),
+    )
         .name
         .to_owned();
 

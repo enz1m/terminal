@@ -145,9 +145,10 @@ impl App {
         let ssh_hosts = persisted.ssh_hosts;
         let ssh_host_seq = persisted.ssh_host_seq;
         let (openssh_hosts, openssh_load_error) = (Vec::new(), None);
-        color_scheme::set_active_by_id(settings.resolved_color_scheme());
-
         let (themes, theme_boot) = ThemeIntegration::boot();
+        color_scheme::set_active_by_id(
+            settings.resolved_color_scheme_for_mode(themes.theme().mode()),
+        );
         let blocking = blocking_dispatch::Dispatch::shared();
         #[cfg(not(test))]
         let link_opener = Arc::new(link_open::PortalLinkOpener::new(Arc::clone(&blocking)));

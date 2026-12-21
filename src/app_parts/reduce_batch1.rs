@@ -91,6 +91,10 @@ impl App {
         // shell sidebar captures spacing and must rebuild only when the
         // published shared theme actually changes.
         if self.themes.theme_generation() != before {
+            color_scheme::set_active_by_id(
+                self.settings
+                    .resolved_color_scheme_for_mode(self.enz_theme().mode()),
+            );
             self.invalidate_sidebar();
             self.resolve_terminal_family();
         }

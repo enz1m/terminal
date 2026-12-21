@@ -18,7 +18,9 @@ impl App {
             session.set_max_scrollback(cap);
         }
         self.drain_ptys();
-        color_scheme::set_active_by_id(self.settings.resolved_color_scheme());
+        color_scheme::set_active_by_id(
+            self.settings.resolved_color_scheme_for_mode(self.enz_theme().mode()),
+        );
         self.resize_active_pty();
         self.save_preferences()
     }

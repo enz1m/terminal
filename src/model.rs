@@ -441,7 +441,7 @@ impl Default for Settings {
             font_size_px: 12,
             cursor_style: "block".into(),
             scrollback_lines: 5000,
-            color_scheme: crate::color_scheme::DEFAULT_ID.into(),
+            color_scheme: crate::color_scheme::AUTO_ID.into(),
             sidebar_shown: false,
             local_profiles: Vec::new(),
             local_profile: None,
@@ -498,16 +498,25 @@ impl Settings {
         self.scrollback_lines.clamp(SCROLLBACK_MIN, SCROLLBACK_MAX)
     }
 
-    /// Resolve the colour-scheme id, falling back to `"default"`.
-    pub(crate) fn resolved_color_scheme(&self) -> &str {
+    /// Resolve the colour-scheme id for the given desktop theme mode.
+    pub(crate) fn resolved_color_scheme_for_mode(
+        &self,
+        mode: enzui_theme::EnzThemeMode,
+    ) -> &str {
         let id = self.color_scheme.as_str();
-        for s in crate::color_scheme::SCHEMES {
-            if s.id == id {
-                return s.id;
+        if !id.is_empty() && id != crate::color_scheme::AUTO_ID {
+            for s in crate::color_scheme::SCHEMES {
+                if s.id == id {
+                    return s.id;
+                }
             }
         }
-        crate::color_scheme::DEFAULT_ID
+        match mode {
+            enzui_theme::EnzThemeMode::Light => crate::color_scheme::LIGHT_DEFAULT_ID,
+            enzui_theme::EnzThemeMode::Dark => crate::color_scheme::DEFAULT_ID,
+        }
     }
+
 }
 
 // ---------------------------------------------------------------------------

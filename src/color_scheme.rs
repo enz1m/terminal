@@ -278,6 +278,8 @@ pub(crate) const SCHEMES: &[ColorScheme] = &[
 /// process-global `ACTIVE_INDEX` (which starts at 0, before any settings are
 /// applied) already names it — `default_id_is_the_first_scheme` gates that.
 pub(crate) const DEFAULT_ID: &str = "dracula";
+pub(crate) const LIGHT_DEFAULT_ID: &str = "solarized-light";
+pub(crate) const AUTO_ID: &str = "auto";
 
 /// Look up a scheme by its stable id. Returns the default scheme on
 /// unknown ids so a stale `settings.json` value can never leave the
@@ -361,4 +363,34 @@ pub(crate) fn steady_scheme() -> std::sync::RwLockReadGuard<'static, ()> {
     SCHEME_SWITCH
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+
+#[cfg(test)]
+mod light_mode_tests {
+    use super::*;
+    use crate::model::Settings;
+    use enzui_theme::EnzThemeMode;
+
+    #[test]
+    fn default_scheme_follows_desktop_light_and_dark_modes() {
+        let settings = Settings::default();
+        assert_eq!(
+            settings.resolved_color_scheme_for_mode(EnzThemeMode::Dark),
+            DEFAULT_ID
+        );
+        assert_eq!(
+            settings.resolved_color_scheme_for_mode(EnzThemeMode::Light),
+            LIGHT_DEFAULT_ID
+        );
+
+        let pinned = Settings {
+            color_scheme: "nord".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            pinned.resolved_color_scheme_for_mode(EnzThemeMode::Light),
+            "nord"
+        );
+    }
 }

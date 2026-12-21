@@ -177,7 +177,9 @@ impl App {
             );
             self.ssh_hosts = prefs.ssh_hosts;
             self.ssh_host_seq = prefs.ssh_host_seq;
-            color_scheme::set_active_by_id(self.settings.resolved_color_scheme());
+            color_scheme::set_active_by_id(
+                self.settings.resolved_color_scheme_for_mode(self.enz_theme().mode()),
+            );
         } else {
             self.settings_load_error =
                 Some("Preferences are unavailable. Saving is disabled until restart.".into());
