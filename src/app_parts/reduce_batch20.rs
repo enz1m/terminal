@@ -25,9 +25,7 @@ impl App {
     }
     pub(crate) fn reduce20_set_color_scheme_2(&mut self, id: String) -> Task<Message> {
         self.settings.color_scheme = id;
-        color_scheme::set_active_by_id(
-            self.settings.resolved_color_scheme_for_mode(self.enz_theme().mode()),
-        );
+        color_scheme::set_active_by_id(self.settings.resolved_color_scheme());
         self.save_preferences()
     }
     pub(crate) fn reduce20_set_font_size_px_3(&mut self, px: i32) -> Task<Message> {
