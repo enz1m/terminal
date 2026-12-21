@@ -72,11 +72,8 @@ impl App {
             .group(group)
         }));
 
-        let mut bar = enz_title_bar().center(self.titlebar_find());
-        if should_show_titlebar_tabs(carries_sidebar_destinations, self.sessions.len()) {
-            bar = bar.leading(self.titlebar_tabs(grouped));
-        }
-        bar
+        enz_title_bar()
+            .center(self.titlebar_find())
             // Transparent chrome reveals the surface selected below: the ANSI
             // canvas for an ordinary terminal, and shell background for a
             // grouped workspace.
@@ -102,88 +99,5 @@ impl App {
             // Stable target for keyboard and accessibility navigation.
             .action_overflow_trigger_id(titlebar_overflow_button_id())
             .into_element()
-    }
-}
-
-
-fn should_show_titlebar_tabs(carries_sidebar_destinations: bool, session_count: usize) -> bool {
-    carries_sidebar_destinations && session_count > 1
-}
-
-impl App {
-    fn titlebar_tabs(&self, grouped: bool) -> Element<'_, Message> {
-        let palette = if grouped {
-            self.enz_theme().palette.clone()
-        } else {
-            terminal_canvas_palette()
-        };
-        let mut strip = iced::widget::row![]
-            .spacing(4.0)
-            .align_y(iced::Alignment::Center);
-        for (idx, session) in self.sessions.iter().enumerate() {
-            let active = idx == self.active;
-            let label = if session.title.trim().is_empty() {
-                format!("{}", idx + 1)
-            } else {
-                session.title.clone()
-            };
-            let bg = if active {
-                palette.surface_elevated
-            } else {
-                iced::Color::TRANSPARENT
-            };
-            let hover_bg = palette.surface_hover;
-            let fg = if active {
-                palette.text
-            } else {
-                palette.text_muted
-            };
-            let border_color = if active {
-                palette.border_strong
-            } else {
-                palette.border
-            };
-            let tab = iced::widget::button(
-                iced::widget::text(label)
-                    .size(12.0)
-                    .wrapping(iced::widget::text::Wrapping::None),
-            )
-            .padding([3.0, 10.0])
-            .on_press(Message::SelectSession(idx))
-            .style(move |_, status| {
-                let background = match status {
-                    iced::widget::button::Status::Hovered | iced::widget::button::Status::Pressed => {
-                        Some(iced::Background::Color(hover_bg))
-                    }
-                    _ => (bg.a > 0.0).then_some(iced::Background::Color(bg)),
-                };
-                iced::widget::button::Style {
-                    background,
-                    text_color: fg,
-                    border: iced::Border {
-                        color: border_color,
-                        width: 1.0,
-                        radius: 6.0.into(),
-                    },
-                    ..Default::default()
-                }
-            });
-            strip = strip.push(tab);
-        }
-        strip.into()
-    }
-}
-
-#[cfg(test)]
-mod titlebar_tab_tests {
-    use super::should_show_titlebar_tabs;
-
-    #[test]
-    fn titlebar_tabs_appear_only_when_sidebar_is_collapsed_with_multiple_sessions() {
-        assert!(!should_show_titlebar_tabs(false, 1));
-        assert!(!should_show_titlebar_tabs(false, 2));
-        assert!(!should_show_titlebar_tabs(true, 1));
-        assert!(should_show_titlebar_tabs(true, 2));
-        assert!(should_show_titlebar_tabs(true, 4));
     }
 }
