@@ -29,6 +29,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.22" date="2026-12-22">
+      <description><p>The sidebar is now the only list of sessions, so the tab bar in the title bar is gone. The terminal stays dark in Light mode.</p></description>
+    </release>
     <release version="0.1.21" date="2026-12-20"><description><p>Open About in Settings to see the app version, licence, website and source code.</p></description></release>
     <release version="0.1.20" date="2026-12-20"><description><p>The terminal pane now follows the window corners for a more even border.</p></description></release>
     <release version="0.1.19" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>

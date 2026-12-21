@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.22 — 2026-12-22
+
+- The sidebar is now the only list of sessions, so the tab bar in the title bar is gone.
+- The terminal stays dark in Light mode.
+
 ## 0.1.21 — 2026-12-20
 
 - Open About in Settings to see the app version, licence, website and source code.
