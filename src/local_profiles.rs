@@ -133,6 +133,7 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
         Message::LocalProfile(ProfileAction::Select(name))
     })
     .aria_label(i18n::label("Saved profiles"))
+    .size(enzui_widgets::text_field::TextFieldSize::Sm)
     .enabled(!app.settings.local_profiles.is_empty());
     let saved = enz_row_card([
         (

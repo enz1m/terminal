@@ -147,7 +147,8 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
             .map_or_else(|| color_scheme::DEFAULT_ID.into(), |s| s.id.to_owned());
         Message::SetColorScheme(id)
     })
-    .placeholder(crate::i18n::text(SETTINGS_ROWS[0]));
+    .placeholder(crate::i18n::text(SETTINGS_ROWS[0]))
+    .size(enzui_widgets::text_field::TextFieldSize::Sm);
 
     let cursor_values = [
         ("block", crate::i18n::label("Block")),
@@ -179,7 +180,8 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
             )
         },
     )
-    .placeholder(crate::i18n::text(SETTINGS_ROWS[2]));
+    .placeholder(crate::i18n::text(SETTINGS_ROWS[2]))
+    .size(enzui_widgets::text_field::TextFieldSize::Sm);
 
     // A real bounded pixel value, not three typography-token opinions.
     // The displayed text and the geometry both read the clamped model value.
