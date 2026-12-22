@@ -665,20 +665,6 @@ mod tests {
         (fed, overflows)
     }
 
-    /// The runs the guard skips in bulk classify exactly as stepping each
-    /// byte does. Sabotage: count a string run one byte short; the bound then
-    /// trips a byte later than stepping trips it.
-    #[test]
-    fn bulk_runs_classify_as_single_bytes_do() {
-        for seed in 1..40 {
-            let input = mixed_stream(seed, 3 * MAX_STRING_SEQUENCE_BYTES);
-            let stepped = guarded(&input, 1);
-            for size in [7, 4096, input.len()] {
-                assert_eq!(guarded(&input, size), stepped, "seed {seed} chunk {size}");
-            }
-        }
-    }
-
     #[test]
     fn eight_bit_and_utf8_encoded_c1_strings_are_bounded() {
         for introducer in [

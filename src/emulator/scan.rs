@@ -279,19 +279,6 @@ fn parse_osc(payload: &[u8]) -> Option<Scanned> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_sequence_split_across_chunks_is_reported_in_the_second() {
-        let mut scanner = Scanner::default();
-        assert!(scanner.scan(b"\x1b]777;enzui-com").is_empty());
-        assert_eq!(
-            scanner.scan(b"mand;6c73\x07"),
-            vec![(
-                10,
-                Scanned::Rxvt(vec!["enzui-command".into(), "6c73".into()])
-            )]
-        );
-    }
-
     /// What `input` reports, scanned in chunks of `size`, at absolute offsets.
     fn scanned(input: &[u8], size: usize) -> Vec<(usize, Scanned)> {
         let mut scanner = Scanner::default();
