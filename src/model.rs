@@ -393,29 +393,20 @@ pub(crate) const SCROLLBACK_MIN: i32 = 500;
 /// ring buffer costs real memory across many tabs; the clamp caps it here.
 pub(crate) const SCROLLBACK_MAX: i32 = 20_000;
 
-/// The scrollback bound label, computed once. Held as a process-lifetime
-/// `String` so a `view` can hand out a `&'static str`-ish borrow that outlives
-/// the returned `Element` (the framework `enz_preferences_row` holds `&'a str`,
-/// so a per-call `String` local would be dropped before the element is used).
-pub(crate) static SCROLLBACK_BOUNDS_LABEL: std::sync::LazyLock<String> =
-    std::sync::LazyLock::new(scrollback_bounds_label);
+/// The accepted scrollback range, shown under the row's title.
+pub(crate) static SCROLLBACK_RANGE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    format!(
+        "{} – {}",
+        localized_number(SCROLLBACK_MIN),
+        localized_number(SCROLLBACK_MAX)
+    )
+});
 
 fn localized_number(n: i32) -> String {
     crate::i18n::localizer()
         .locale()
         .format_decimal(&enzui_core::localization::Decimal::from(n))
         .unwrap_or_else(|_| n.to_string())
-}
-
-pub(crate) fn scrollback_bounds_label() -> String {
-    crate::i18n::format(
-        crate::i18n::localizer(),
-        "Scrollback lines ({} – {})",
-        &[
-            ("arg0", &localized_number(SCROLLBACK_MIN)),
-            ("arg1", &localized_number(SCROLLBACK_MAX)),
-        ],
-    )
 }
 
 /// User-tuned terminal appearance / behaviour. Discriminators are resolved
@@ -489,11 +480,7 @@ impl Settings {
         self.clamped_font_size_px() as f32
     }
 
-    /// Clamp scrollback to a safe range. The bounds are the ONE source of
-    /// truth for both the runtime clamp and the settings label "Scrollback
-    /// lines (500 – 20 000)": `scrollback_bounds_label` formats them so the
-    /// advertised range can never drift from the value the model actually
-    /// enforces.
+    /// The scrollback limit within the range the settings row shows.
     pub(crate) fn clamped_scrollback(&self) -> i32 {
         self.scrollback_lines.clamp(SCROLLBACK_MIN, SCROLLBACK_MAX)
     }

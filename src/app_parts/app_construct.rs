@@ -203,7 +203,6 @@ impl App {
             #[cfg(feature = "native-invalidation-acceptance")]
             native_acceptance: native_invalidation::NativeAcceptance::from_env(),
             settings_page: "appearance".into(),
-            settings_drilled_in: false,
             local_profile_draft,
             shortcut_armed: None,
             shortcut_feedback: None,

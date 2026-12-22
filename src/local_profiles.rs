@@ -1,7 +1,10 @@
 use enzui_widgets::button::{ButtonKind, enz_button};
 use enzui_widgets::combo_box::enz_combo_box;
-use enzui_widgets::preferences_group::enz_preferences_group;
-use iced::widget::{column, row, text, text_input};
+use enzui_widgets::enz_text::{TextSize, TextTone, enz_text};
+use enzui_widgets::preferences_row::enz_preferences_row;
+use enzui_widgets::row_card::{enz_row_card, enz_row_page};
+use enzui_widgets::text_field::enz_text_field;
+use iced::widget::{column, container, row};
 use iced::{Element, Length, Task};
 
 use crate::{App, Message, i18n};
@@ -106,8 +109,8 @@ impl App {
     }
 }
 
+/// The Local profiles page: the saved profiles, and one profile's fields.
 pub(crate) fn view(app: &App) -> Element<'_, Message> {
-    let theme = app.enz_theme();
     let draft = &app.local_profile_draft;
     let names: Vec<_> = app
         .settings
@@ -116,29 +119,46 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
         .map(|p| p.name.clone())
         .collect();
     let existing = names.contains(&draft.name);
-    let profile_picker = enz_combo_box(
-        i18n::label("Saved profiles"),
-        names,
-        existing.then(|| draft.name.clone()),
-        |name| Message::LocalProfile(ProfileAction::Select(name)),
-    );
-    let field = |label, value, change: fn(String) -> ProfileAction| {
-        column![
-            text(i18n::label(label)),
-            text_input(i18n::label(label), value)
-                .on_input(move |value| Message::LocalProfile(change(value))),
-        ]
-        .spacing(theme.spacing.xs())
-        .width(Length::Fill)
-    };
     let active = app
         .settings
         .active_local_profile()
         .map_or(i18n::label("Default shell"), |profile| &profile.name);
-    let field_invalid = !draft.name.is_empty() && !draft.valid();
+    let use_default = enz_button(
+        i18n::label("Use default shell"),
+        Message::LocalProfile(ProfileAction::UseDefault),
+    )
+    .kind(ButtonKind::Secondary)
+    .enabled(app.settings.local_profile.is_some());
+    let picker = enz_combo_box("", names, existing.then(|| draft.name.clone()), |name| {
+        Message::LocalProfile(ProfileAction::Select(name))
+    })
+    .aria_label(i18n::label("Saved profiles"))
+    .enabled(!app.settings.local_profiles.is_empty());
+    let saved = enz_row_card([
+        (
+            0,
+            enz_preferences_row(active)
+                .icon("square-terminal")
+                .control(use_default)
+                .into_element(),
+        ),
+        (
+            1,
+            enz_preferences_row(i18n::label("Saved profiles"))
+                .icon("bookmark")
+                .control(picker)
+                .into_element(),
+        ),
+    ]);
+
+    let field = |label, value, change: fn(String) -> ProfileAction| {
+        enz_text_field(i18n::label(label), "", value, move |value| {
+            Message::LocalProfile(change(value))
+        })
+        .id_prefix(format!("terminal-local-profile-{label}"))
+    };
+    let invalid = !draft.name.is_empty() && !draft.valid();
     let mut fields = column![
-        text(active),
-        profile_picker,
         field("Profile name", &draft.name, ProfileAction::Name),
         field("Monospace font family", &draft.font, ProfileAction::Font),
         field(
@@ -146,14 +166,19 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
             &draft.directory,
             ProfileAction::Directory
         ),
-        field("Command", &draft.command, ProfileAction::Command),
-        text(i18n::label("Leave Command blank to start your shell.")),
+        field("Command", &draft.command, ProfileAction::Command)
+            .description(i18n::label("Leave Command blank to start your shell.")),
     ]
-    .spacing(theme.spacing.sm());
-    if field_invalid {
-        fields = fields.push(text(i18n::label(
-            "Use short, single-line values and an absolute starting directory.",
-        )));
+    .spacing(12)
+    .width(Length::Fill);
+    if invalid {
+        fields = fields.push(
+            enz_text(i18n::label(
+                "Use short, single-line values and an absolute starting directory.",
+            ))
+            .size(TextSize::Caption)
+            .tone(TextTone::Danger),
+        );
     }
     let action = |label, action, kind, enabled| {
         enz_button(i18n::label(label), Message::LocalProfile(action))
@@ -161,32 +186,21 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
             .enabled(enabled)
             .into_element()
     };
-    fields = fields.push(
-        row![
-            action(
-                "Save and use",
-                ProfileAction::Save,
-                ButtonKind::Primary,
-                draft.valid() && (existing || app.settings.local_profiles.len() < MAX_PROFILES),
-            ),
-            action(
-                "Remove",
-                ProfileAction::Remove,
-                ButtonKind::Secondary,
-                existing
-            ),
-            action(
-                "Use default shell",
-                ProfileAction::UseDefault,
-                ButtonKind::Secondary,
-                app.settings.local_profile.is_some(),
-            ),
-        ]
-        .spacing(theme.spacing.xs()),
-    );
-    enz_preferences_group(fields)
-        .title(i18n::label("Local profiles"))
-        .spacing_scale(theme.spacing)
-        .typography_scale(theme.typography)
-        .into_element()
+    let form = enz_row_card([(0, container(fields).padding([8, 12]).into())]);
+    let actions = row![
+        action(
+            "Save and use",
+            ProfileAction::Save,
+            ButtonKind::Primary,
+            draft.valid() && (existing || app.settings.local_profiles.len() < MAX_PROFILES),
+        ),
+        action(
+            "Remove",
+            ProfileAction::Remove,
+            ButtonKind::Secondary,
+            existing
+        ),
+    ]
+    .spacing(8);
+    enz_row_page([saved, column![form, actions].spacing(12).into()])
 }

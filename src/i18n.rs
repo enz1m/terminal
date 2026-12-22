@@ -313,7 +313,7 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Saving is blocked to protect existing saved data", "app-saving-is-blocked-to-protect-existing-saved-data-b47fe4"),
     ("Saving is busy; this change has not been written yet.", "app-saving-is-busy-this-change-has-not-been-written-yet-1fbe92"),
     ("Saving stopped before this change was written.", "app-saving-stopped-before-this-change-was-written-423127"),
-    ("Scrollback lines ({} – {})", "app-scrollback-lines-84bdec"),
+    ("Scrollback lines", "app-scrollback-lines"),
     ("Secret Service denied access.", "app-secret-service-denied-access-c6b256"),
     ("Secret Service did not complete the operation.", "app-secret-service-did-not-complete-the-operation-a1edd7"),
     ("Secret Service is unavailable.", "app-secret-service-is-unavailable-f1868a"),

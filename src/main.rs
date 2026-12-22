@@ -97,8 +97,7 @@ mod session_store;
 
 mod settings_texts;
 pub(crate) use settings_texts::{
-    APPEARANCE_TITLE, CONFIRM_DELETE_SSH_BODY, CONFIRM_DELETE_SSH_TITLE, SETTINGS_ROWS,
-    settings_row,
+    CONFIRM_DELETE_SSH_BODY, CONFIRM_DELETE_SSH_TITLE, SETTINGS_ROWS, settings_row,
 };
 mod settings_store;
 mod settings_surface;

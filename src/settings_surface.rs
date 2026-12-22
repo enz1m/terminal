@@ -121,49 +121,17 @@ use enzui_widgets::editable_shortcuts::{
     EditableShortcutsEvent, editable_shortcuts_reset_all_action, enz_editable_shortcuts,
     shortcuts_settings_page,
 };
-use enzui_widgets::preferences_group::enz_preferences_group;
 use enzui_widgets::preferences_row::enz_preferences_row;
+use enzui_widgets::row_card::{enz_row_card, enz_row_page};
 use enzui_widgets::settings_dialog::{SettingsPage, enz_settings_dialog, settings_action};
-use iced::widget::{Space, column};
-use iced::{Element, Length};
+use iced::Element;
 
 use crate::{
-    APPEARANCE_TITLE, Message, SETTINGS_ID_PREFIX, SETTINGS_RESET_APPEARANCE_ID, SETTINGS_ROWS,
-    SETTINGS_TITLE, color_scheme, model, settings_row,
+    Message, SETTINGS_ID_PREFIX, SETTINGS_RESET_APPEARANCE_ID, SETTINGS_ROWS, color_scheme, model,
+    settings_row,
 };
 
-pub(crate) fn settings_dialog_nav(app: &App) -> enzui_widgets::settings_dialog::SettingsNav {
-    use enzui_widgets::settings_dialog::DialogSize;
-    let window = window_size(app);
-    // Keep the probe's builder in structural lockstep with the
-    // render builder below (same `DialogSize`, same page set, same
-    // `.presentation(Adaptive)`). Presentation does NOT affect
-    // `resolved_nav()` — `EnzSettingsDialog::resolved_nav` reads
-    // `settings_dialog_geometry_sized(window, size)` and the label metrics,
-    // not the presentation field, so at Terminal's label set both
-    // resolver arms return `SettingsNav::Tabs`/`Stacked` identically for a
-    // given (window, size). What matters here is CENSUS parity: any auditor
-    // that scans callers for `.presentation(Adaptive)` must find it on
-    // every builder that resolves settings geometry, or a future change
-    // that drops it from the render side goes undetected.
-    enz_settings_dialog::<Message>(true, window)
-        .size(DialogSize::Small)
-        .presentation(EnzSettingsPresentation::Adaptive)
-        .page(
-            SettingsPage::new("appearance", crate::i18n::label("Appearance")).icon("settings"),
-            Space::new(),
-        )
-        .page(shortcuts_settings_page(), Space::new())
-        .page(
-            enzui_widgets::about_dialog::about_page().icon("info"),
-            Space::new(),
-        )
-        .resolved_nav()
-}
-
 pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
-    let enz = app.enz_theme();
-    let sp = enz.spacing;
     let schemes: Vec<String> = color_scheme::SCHEMES
         .iter()
         .map(|s| s.name.to_owned())
@@ -213,19 +181,6 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     )
     .placeholder(crate::i18n::text(SETTINGS_ROWS[2]));
 
-    // ---- Main settings group (scheme + cursor) ----------------------
-    let main_group = enz_preferences_group(
-        column![
-            settings_row(crate::i18n::label(SETTINGS_ROWS[0]), scheme_pick),
-            settings_row(crate::i18n::label(SETTINGS_ROWS[2]), cursor_pick),
-        ]
-        .spacing(sp.xs()),
-    )
-    .title(crate::i18n::label(SETTINGS_TITLE))
-    .spacing_scale(sp)
-    .typography_scale(enz.typography);
-
-    // ---- Appearance group --------------------------------------------
     // A real bounded pixel value, not three typography-token opinions.
     // The displayed text and the geometry both read the clamped model value.
     let font_size_label = app.settings.font_size_value_label();
@@ -244,6 +199,7 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     .aria_label(crate::i18n::label(SETTINGS_ROWS[1]))
     .into_element();
     let font_size_row = enz_preferences_row(crate::i18n::label(SETTINGS_ROWS[1]))
+        .icon("a-large-small")
         .control(font_size_stepper)
         .into_element();
 
@@ -261,19 +217,6 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // manages nothing is worse than absent; the field is
     // deleted with the row.
 
-    // Scrollback line count. The row TITLE advertises the accepted range
-    // — `Scrollback lines (500 – 20 000)` — built from the SAME clamp
-    // bounds the model enforces (`model::SCROLLBACK_BOUNDS_LABEL`, derived
-    // from `SCROLLBACK_MIN/MAX`), so the copy can't promise a range the
-    // clamp doesn't honour.
-    //
-    // Was an informational `enz_preferences_row` with a subtitle
-    // but NO writable control. `Settings::scrollback_lines` had no
-    // editable path and the backend (`emulator.rs`) hardcoded a
-    // 5000-line eviction. The row is now backed by an `enz_stepper`
-    // wired to `Message::SetScrollback`, whose update arm clamps the
-    // value and calls `PtySession::set_max_scrollback` on every live PTY
-    // so the ring shrinks/grows immediately.
     let scrollback_stepper = enzui_widgets::stepper::enz_stepper(
         app.settings.clamped_scrollback(),
         Message::SetScrollback,
@@ -294,10 +237,12 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // caller owns the accessible name. Match the row title so screen
     // readers hear the same string on the SpinButton, without a visible
     // caption repeating the title (and its range) above the control.
-    .aria_label(model::SCROLLBACK_BOUNDS_LABEL.as_str())
+    .aria_label(crate::i18n::label("Scrollback lines"))
     .into_element();
     // The stepper shows the value, so the row carries no "Currently" line.
-    let scrollback_row = enz_preferences_row(model::SCROLLBACK_BOUNDS_LABEL.as_str())
+    let scrollback_row = enz_preferences_row(crate::i18n::label("Scrollback lines"))
+        .subtitle(model::SCROLLBACK_RANGE.as_str())
+        .icon("scroll-text")
         .control(scrollback_stepper)
         .into_element();
 
@@ -309,11 +254,22 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // than a missing control, so the canvas is now the scheme's, full stop.
     // The absence gate is
     // `the_three_background_presets_are_absent_from_the_settings_dialog`.
-    let appearance_group =
-        enz_preferences_group(column![font_size_row, scrollback_row].spacing(sp.xs()))
-            .title(crate::i18n::label(APPEARANCE_TITLE))
-            .spacing_scale(sp)
-            .typography_scale(enz.typography);
+    let main_group = enz_row_card([
+        (
+            0,
+            settings_row(crate::i18n::label(SETTINGS_ROWS[0]), "palette", scheme_pick),
+        ),
+        (
+            1,
+            settings_row(
+                crate::i18n::label(SETTINGS_ROWS[2]),
+                "text-cursor",
+                cursor_pick,
+            ),
+        ),
+        (2, font_size_row),
+        (3, scrollback_row),
+    ]);
 
     // There is no "Done" button: the dismiss is the surface's circular X
     // (accessible name "Close"), and a labelled "Done" would both duplicate it
@@ -340,13 +296,7 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     // `settings_action` is lazy (the message factory runs on press), which
     // also drops the eagerly-constructed `Message` the old row built on
     // every view pass.
-    let appearance_body = column![
-        main_group,
-        appearance_group,
-        crate::local_profiles::view(app)
-    ]
-    .spacing(sp.space7)
-    .width(Length::Fill);
+    let appearance_body = enz_row_page([main_group]);
     // Settings load and save failures are bottom-right notices
     // (`App::preference_notices`), not part of the pane.
 
@@ -360,66 +310,45 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
             .as_ref()
             .map(|(action, message)| (action.as_str(), message.as_str())),
     )
+    .card()
     .into_element();
 
     // ADOPT the framework `enz_settings_dialog` preset.
     //
-    // This is one flat pane (two `enz_preferences_group` stacks + a reset
-    // footer), no page navigation — `SettingsNav::None` (a single page). The
-    // preset owns the modal surface, the per-rung geometry from the live
-    // window size, and the circular-X dismiss; `into_surface(..)` yields the
-    // surface content that drops into the app's existing `enz_modal_host`
-    // slot (wired in `fn view`, funnelling scrim/Escape/Tab through
-    // `SettingsModalEvent`). The X's `on_done` routes to `CloseSettings`,
-    // the same message the reducer already handles.
-    //
-    // `DialogSize::Compact` is 460 px at the wide rung, exactly this dialog's
-    // tuned `dialog_width_md`. `.headerless(true)` suppresses the preset's own
-    // header, which would publish SETTINGS_TITLE a third time (the first
-    // `enz_preferences_group` is also titled "Terminal settings", identical to
-    // the dialog title). The string reaches the AT twice, the modal host's
-    // Role::Dialog label and the group's Role::Group heading. Gated by
-    // `the_settings_dialog_title_is_published_exactly_twice`.
-    // The same builder (same two pages, same navigation, same controls) is
-    // hosted as the framework's bottom-attached `into_sheet_surface` when the
-    // window is narrow or squat, and stays the centred Small dialog otherwise.
-    // The choice is asked of the framework here and again in
-    // [`Self::settings_placement`] for the host attachment and exit motion;
-    // both read `settings_window_size()` so one window resolves one decision.
-    // Reverting `.presentation` or reverting the branch to a bare
-    // `.into_surface(..)` reddens the census and the app gates below.
+    // The preset owns the window, its page sidebar, the narrow page picker and
+    // the close button, whose `on_done` is `CloseSettings`.
     let window = window_size(app);
     let builder = enz_settings_dialog::<Message>(true, window)
         // "Settings", as every other app titles the dialog.
         .title(crate::i18n::label("Settings"))
-        .size(enzui_widgets::settings_dialog::DialogSize::Small)
+        .page_sidebar()
         .presentation(EnzSettingsPresentation::Adaptive)
         .page(
-            SettingsPage::new("appearance", crate::i18n::label("Appearance")).icon("settings"),
+            SettingsPage::new("appearance", crate::i18n::label("Appearance")).icon("palette"),
             appearance_body,
         )
-        .page(shortcuts_settings_page(), shortcuts_body)
         .page_lazy(
-            enzui_widgets::about_dialog::about_page().icon("info"),
-            || crate::about::INFO.page(Message::AboutLink),
+            SettingsPage::new("profiles", crate::i18n::label("Local profiles"))
+                .icon("square-terminal"),
+            move || crate::local_profiles::view(app),
         )
+        .page(shortcuts_settings_page(), shortcuts_body)
+        .page_lazy(enzui_widgets::about_dialog::about_page(), || {
+            crate::about::INFO.page(Message::AboutLink)
+        })
         .selected(app.settings_page.clone())
         .on_select(Message::SelectSettingsPage)
-        .stacked_navigation(app.settings_drilled_in, Message::SettingsBack)
-        .actions(
-            [
-                settings_action(
-                    SETTINGS_RESET_APPEARANCE_ID,
-                    crate::i18n::label("Reset appearance"),
-                    || Message::ResetAppearance,
-                ),
-                editable_shortcuts_reset_all_action(|| {
-                    Message::EditShortcut(EditableShortcutsEvent::ResetAll)
-                }),
-            ]
-            .into_iter()
-            .filter(|_| app.settings_page != "about"),
-        )
+        .actions(match app.settings_page.as_str() {
+            "about" | "profiles" => None,
+            "shortcuts" => Some(editable_shortcuts_reset_all_action(|| {
+                Message::EditShortcut(EditableShortcutsEvent::ResetAll)
+            })),
+            _ => Some(settings_action(
+                SETTINGS_RESET_APPEARANCE_ID,
+                crate::i18n::label("Reset appearance"),
+                || Message::ResetAppearance,
+            )),
+        })
         .page_id_prefix(SETTINGS_ID_PREFIX);
     let on_done: Box<dyn Fn() -> Message> = Box::new(|| Message::CloseSettings);
     match builder.resolved_presentation() {

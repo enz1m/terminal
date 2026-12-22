@@ -9,22 +9,12 @@ pub(crate) const CONFIRM_DELETE_SSH_TITLE: &str = "Delete SSH host?";
 pub(crate) const CONFIRM_DELETE_SSH_BODY: &str =
     "This removes the saved connection. This cannot be undone.";
 
-/// The appearance section title.
-pub(crate) const APPEARANCE_TITLE: &str = "Appearance";
-
 /// Settings-row titles. Cursor style is a live combo whose value is consumed
 /// by `grid_view::terminal_grid`.
 ///
 /// The fourth entry, `"Background"`, is gone with the Dark/Darker/Black
 /// preset row it labelled.
 pub(crate) const SETTINGS_ROWS: [&str; 3] = ["Color scheme", "Font size", "Cursor style"];
-
-// The previous file kept an `APPEARANCE_ROWS: [&str; 4]` table of
-// row titles, but only the removed `Font family (informational)` entry ever
-// read from it. The Font size row builds its own radio-group label, the
-// scrollback row's title is `model::SCROLLBACK_BOUNDS_LABEL`, and the
-// background section is a `column!` of `enz_text` + three buttons. Deleting
-// the table drops a table that promised structure it never had.
 
 /// The accessible name of the informational font-family row that
 /// this file used to render. The absence gate
@@ -48,9 +38,11 @@ pub(crate) const REMOVED_FONT_FAMILY_ROW_TITLE: &str = "Font family (information
 /// `.placeholder(title)` on its combo box.
 pub(crate) fn settings_row<'a>(
     title: &'a str,
+    icon: &'a str,
     control: enzui_widgets::combo_box::EnzComboBox<'a, Message>,
 ) -> Element<'a, Message> {
     enz_preferences_row(title)
+        .icon(icon)
         .control(control.into_element())
         .into_element()
 }

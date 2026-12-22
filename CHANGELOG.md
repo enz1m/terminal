@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings has its pages in a sidebar, and local profiles have their own page.
+
 ## 0.1.22 — 2026-12-22
 
 - The sidebar is now the only list of sessions, so the tab bar in the title bar is gone.

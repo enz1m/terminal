@@ -461,9 +461,8 @@ pub(crate) enum Message {
     // ---- Appearance and shortcut settings -------------------------------
     /// Reset all appearance settings to defaults.
     ResetAppearance,
-    /// Responsive Settings page navigation and narrow-stack Back route.
+    /// Show another Settings page.
     SelectSettingsPage(String),
-    SettingsBack,
     /// Shared shortcut capture/reset events.
     EditShortcut(EditableShortcutsEvent),
     /// Completion of the off-thread atomic preferences save.

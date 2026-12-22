@@ -142,7 +142,6 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::ResetAppearance => "ResetAppearance",
             Self::AboutLink(_) => "AboutLink",
             Self::SelectSettingsPage(..) => "SelectSettingsPage",
-            Self::SettingsBack => "SettingsBack",
             Self::EditShortcut(..) => "EditShortcut",
             Self::PreferencesSaved(..) => "PreferencesSaved",
             Self::PreferencesWorkerFinished(..) => "PreferencesWorkerFinished",
