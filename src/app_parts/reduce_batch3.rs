@@ -127,6 +127,9 @@ impl App {
             return Task::none();
         }
         if self.settings_open {
+            if self.profile_window.is_some() {
+                return Task::none();
+            }
             if let keyboard::Key::Named(keyboard::key::Named::Escape) = key {
                 return self.update(Message::SettingsModalEvent(ModalHostEvent::Dismissed(
                     enzui_core::modal::DismissCause::Escape,

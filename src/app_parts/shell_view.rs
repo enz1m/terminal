@@ -185,6 +185,7 @@ impl App {
             // placeholder in every normal frame.
             vec![modal_base]
         };
+        layers.extend(self.profile_window_layer());
         layers.extend(self.running_close_overlay(self.main_window));
         let presentation: Element<'_, Message> = iced::widget::stack(layers)
             .width(Length::Fill)

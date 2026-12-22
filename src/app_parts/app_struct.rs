@@ -66,7 +66,7 @@ pub(crate) struct App {
     pub(crate) shortcuts: EditableShortcutCatalog<String>,
     /// Selected Settings page.
     pub(crate) settings_page: String,
-    pub(crate) local_profile_draft: crate::local_profiles::LocalProfile,
+    pub(crate) profile_window: Option<crate::local_profiles::ProfileWindow>,
     /// Controlled shortcut recorder and its last validation/conflict feedback.
     pub(crate) shortcut_armed: Option<String>,
     pub(crate) shortcut_feedback: Option<(String, String)>,

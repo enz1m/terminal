@@ -165,11 +165,6 @@ impl App {
             let prefs = outcome.into_value();
             self.settings = prefs.settings;
             self.nav_split.preference = self.settings.sidebar_preference();
-            self.local_profile_draft = self
-                .settings
-                .active_local_profile()
-                .cloned()
-                .unwrap_or_default();
             self.resolve_terminal_family();
             self.shortcuts = EditableShortcutCatalog::from_overrides(
                 Self::shortcut_defaults(),
