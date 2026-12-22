@@ -150,13 +150,11 @@ impl App {
         ];
         let labelled = SemanticsContainer::new(
             painted,
-            Semantics::new(Role::Group)
-                .label(crate::i18n::format(
-                    crate::i18n::localizer(),
-                    "{} terminal pane, {}",
-                    &[("arg0", &(pane.title)), ("arg1", &(pane.cwd))],
-                ))
-                .focused(focused && self.grid_has_focus(self.main_window)),
+            Semantics::new(Role::Group).label(crate::i18n::format(
+                crate::i18n::localizer(),
+                "{} terminal pane, {}",
+                &[("arg0", &(pane.title)), ("arg1", &(pane.cwd))],
+            )),
         )
         .id(iced::advanced::widget::Id::from(format!(
             "terminal-pane-{}",

@@ -5,6 +5,7 @@
 - Settings has its pages in a sidebar, and local profiles have their own page.
 - After you close Settings, Space and Enter go to the terminal and no longer open Settings again.
 - Esc closes Find while you are typing in its field.
+- Screen readers land in the focused terminal when a tab is split.
 
 ## 0.1.22 — 2026-12-22
 
