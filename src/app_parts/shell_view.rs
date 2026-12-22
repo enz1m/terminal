@@ -82,7 +82,6 @@ impl App {
             menu_rows.separator_inset = context_menu::MENU_SEPARATOR_INSET;
             let mut host =
                 enz_optional_point_context_menu_host(page, menu, Message::ContextMenuEvent)
-                    .menu_width(context_menu::MENU_WIDTH)
                     .menu_row_tokens(menu_rows)
                     .id_prefix("terminal-session-context-menu");
             if let Some(label) = context_menu::menu_label(self) {
