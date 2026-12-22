@@ -458,6 +458,14 @@ impl App {
             }
         }
         if captured {
+            // The results under the find field take Escape before it gets here.
+            if key == Key::Named(iced::keyboard::key::Named::Escape)
+                && self.find.open
+                && !self.settings_open
+                && !self.ssh_manager_open
+            {
+                return self.update_inner(Message::CloseFind);
+            }
             return Task::none();
         }
         if composing {
