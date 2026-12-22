@@ -251,6 +251,7 @@ impl App {
             last_pty_resize: None,
             settings_open: false,
             settings_presentation: ModalPresentation::default(),
+            settings_menu: None,
             settings_focus: None,
             ssh_manager_open: false,
             ssh_manager_focus: None,

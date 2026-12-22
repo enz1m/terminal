@@ -218,6 +218,8 @@ pub(crate) struct App {
     /// it only on the matching generation. A rapid reopen mints a new key that
     /// the previous close's late settlement cannot destroy.
     pub(crate) settings_presentation: ModalPresentation<()>,
+    /// Title of the settings row whose menu is open.
+    pub(crate) settings_menu: Option<&'static str>,
     /// Focus owner retained beside the live Settings presentation.
     pub(crate) settings_focus: Option<enzui_widgets::modal_host::ModalFocusLifecycle>,
     // ---- SSH connection manager state ---------------------------------

@@ -103,6 +103,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::Center(..) => "Center",
             Self::FocusNext => "FocusNext",
             Self::FocusPrevious => "FocusPrevious",
+            Self::SettingsMenu(..) => "SettingsMenu",
             Self::SetColorScheme(..) => "SetColorScheme",
             Self::SetFontSizePx(..) => "SetFontSizePx",
             Self::LocalProfile(..) => "LocalProfile",

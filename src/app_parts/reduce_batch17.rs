@@ -15,6 +15,7 @@ impl App {
     }
     pub(crate) fn reduce17_open_settings_3(&mut self) -> Task<Message> {
         self.settings_open = true;
+        self.settings_menu = None;
         settings_surface::sync(self);
 
         Task::none()

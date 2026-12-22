@@ -24,6 +24,7 @@ impl App {
         Task::none()
     }
     pub(crate) fn reduce20_set_color_scheme_2(&mut self, id: String) -> Task<Message> {
+        self.settings_menu = None;
         self.settings.color_scheme = id;
         color_scheme::set_active_by_id(self.settings.resolved_color_scheme());
         self.save_preferences()
@@ -36,6 +37,7 @@ impl App {
         self.save_preferences()
     }
     pub(crate) fn reduce20_set_cursor_style_4(&mut self, style: String) -> Task<Message> {
+        self.settings_menu = None;
         self.settings.cursor_style = style;
         self.save_preferences()
     }

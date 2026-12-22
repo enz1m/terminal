@@ -365,6 +365,8 @@ pub(crate) enum Message {
     FocusNext,
     FocusPrevious,
     /// Settings edits — actually consumed.
+    /// Toggles the menu of the settings row with this title, or closes the open one.
+    SettingsMenu(Option<&'static str>),
     SetColorScheme(String),
     /// Set the real logical-pixel terminal font size from the bounded stepper.
     SetFontSizePx(i32),

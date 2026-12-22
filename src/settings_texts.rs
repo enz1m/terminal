@@ -1,6 +1,6 @@
 //! Terminal settings-dialog strings and row builder.
 
-use crate::Message;
+use crate::{App, Message};
 use enzui_widgets::preferences_row::enz_preferences_row;
 use iced::Element;
 
@@ -23,26 +23,23 @@ pub(crate) const SETTINGS_ROWS: [&str; 3] = ["Color scheme", "Font size", "Curso
 #[cfg(test)]
 pub(crate) const REMOVED_FONT_FAMILY_ROW_TITLE: &str = "Font family (informational)";
 
-/// One settings row: the framework `enz_preferences_row` with the dropdown in
-/// its opaque-control slot.
-///
-/// This replaced a local `settings_row` free function whose body was
-/// `row![container(enz_text(label)).width(Length::Fixed(140.0)), control]` — a
-/// hand-rolled preferences row down to the hardcoded label column the real
-/// row's trailing slot exists to make unnecessary. See `settings_dialog` for
-/// the full gain list.
-///
-/// The caller is responsible for the control's accessible name (contract 1 on
-/// `EnzPreferencesRow::control`): the row paints the title itself and cannot
-/// rename an opaque `Element`, so every caller here passes
-/// `.placeholder(title)` on its combo box.
-pub(crate) fn settings_row<'a>(
-    title: &'a str,
-    icon: &'a str,
-    control: enzui_widgets::combo_box::EnzComboBox<'a, Message>,
+/// A settings row that shows its current value and opens a menu of choices.
+/// `title` also identifies the row's menu.
+pub(crate) fn settings_menu_row<'a>(
+    app: &App,
+    title: &'static str,
+    icon: &'static str,
+    current: &'static str,
+    choices: Vec<(String, Message)>,
 ) -> Element<'a, Message> {
-    enz_preferences_row(title)
+    enz_preferences_row(crate::i18n::label(title))
         .icon(icon)
-        .control(control.into_element())
+        .value_menu(
+            current,
+            app.settings_menu == Some(title),
+            Message::SettingsMenu(Some(title)),
+            Message::SettingsMenu(None),
+            choices,
+        )
         .into_element()
 }

@@ -116,7 +116,6 @@ pub(crate) fn sync(app: &mut App) {
 // helpers already have this shape, and this keeps the settings surface's
 // full ownership in one module.
 
-use enzui_widgets::combo_box::enz_combo_box;
 use enzui_widgets::editable_shortcuts::{
     EditableShortcutsEvent, editable_shortcuts_reset_all_action, enz_editable_shortcuts,
     shortcuts_settings_page,
@@ -128,60 +127,39 @@ use iced::Element;
 
 use crate::{
     Message, SETTINGS_ID_PREFIX, SETTINGS_RESET_APPEARANCE_ID, SETTINGS_ROWS, color_scheme, model,
-    settings_row,
+    settings_menu_row,
 };
 
 pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
-    let schemes: Vec<String> = color_scheme::SCHEMES
+    let current_scheme = color_scheme::find_by_id(app.settings.resolved_color_scheme()).name;
+    let schemes = color_scheme::SCHEMES
         .iter()
-        .map(|s| s.name.to_owned())
+        .map(|scheme| {
+            (
+                scheme.name.to_owned(),
+                Message::SetColorScheme(scheme.id.to_owned()),
+            )
+        })
         .collect();
-    let current_scheme = color_scheme::find_by_id(app.settings.resolved_color_scheme())
-        .name
-        .to_owned();
-
-    let scheme_pick = enz_combo_box("", schemes, Some(current_scheme), |name: String| {
-        let id = color_scheme::SCHEMES
-            .iter()
-            .find(|s| s.name == name)
-            .map_or_else(|| color_scheme::DEFAULT_ID.into(), |s| s.id.to_owned());
-        Message::SetColorScheme(id)
-    })
-    .placeholder(crate::i18n::text(SETTINGS_ROWS[0]))
-    .size(enzui_widgets::text_field::TextFieldSize::Sm);
 
     let cursor_values = [
         ("block", crate::i18n::label("Block")),
         ("underline", crate::i18n::label("Underline")),
         ("bar", crate::i18n::label("Bar")),
     ];
+    let current_cursor = cursor_values
+        .iter()
+        .find(|(value, _)| *value == app.settings.resolved_cursor_style())
+        .map_or("", |(_, label)| *label);
     let cursor_styles = cursor_values
         .iter()
-        .map(|(_, label)| (*label).to_owned())
-        .collect();
-    let cursor_pick = enz_combo_box(
-        "",
-        cursor_styles,
-        Some(
-            cursor_values
-                .iter()
-                .find(|(value, _)| *value == app.settings.resolved_cursor_style())
-                .unwrap()
-                .1
-                .to_owned(),
-        ),
-        move |label: String| {
-            Message::SetCursorStyle(
-                cursor_values
-                    .iter()
-                    .find(|(_, text)| *text == label)
-                    .map_or("block", |(value, _)| *value)
-                    .to_owned(),
+        .map(|(value, label)| {
+            (
+                (*label).to_owned(),
+                Message::SetCursorStyle((*value).to_owned()),
             )
-        },
-    )
-    .placeholder(crate::i18n::text(SETTINGS_ROWS[2]))
-    .size(enzui_widgets::text_field::TextFieldSize::Sm);
+        })
+        .collect();
 
     // A real bounded pixel value, not three typography-token opinions.
     // The displayed text and the geometry both read the clamped model value.
@@ -259,14 +237,16 @@ pub(crate) fn settings_dialog(app: &App) -> Element<'_, Message> {
     let main_group = enz_row_card([
         (
             0,
-            settings_row(crate::i18n::label(SETTINGS_ROWS[0]), "palette", scheme_pick),
+            settings_menu_row(app, SETTINGS_ROWS[0], "palette", current_scheme, schemes),
         ),
         (
             1,
-            settings_row(
-                crate::i18n::label(SETTINGS_ROWS[2]),
+            settings_menu_row(
+                app,
+                SETTINGS_ROWS[2],
                 "text-cursor",
-                cursor_pick,
+                current_cursor,
+                cursor_styles,
             ),
         ),
         (2, font_size_row),
