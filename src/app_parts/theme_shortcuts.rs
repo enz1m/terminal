@@ -65,22 +65,27 @@ impl App {
             .collect()
     }
 
-    pub(crate) fn shortcut_label(&self, action: &str) -> String {
+    /// What `action` is called where its shortcut can be changed.
+    pub(crate) fn action_name(&self, action: &str) -> String {
         self.shortcuts
             .resolved()
             .iter()
             .find(|binding| binding.id() == action)
-            .map(|binding| format!("{} ({})", binding.description(), binding.primary()))
+            .map(|binding| binding.description().to_owned())
             .unwrap_or_default()
+    }
+
+    pub(crate) fn shortcut(&self, action: &str) -> Option<enzui_core::shortcut::Shortcut> {
+        self.shortcuts
+            .resolved()
+            .iter()
+            .find(|binding| binding.id() == action)
+            .map(|binding| binding.primary().clone())
     }
 
     /// The chord bound to `action`, for a menu's shortcut hint.
     pub(crate) fn shortcut_chord(&self, action: &str) -> Option<String> {
-        self.shortcuts
-            .resolved()
-            .iter()
-            .find(|binding| binding.id() == action)
-            .map(|binding| binding.primary().to_string())
+        self.shortcut(action).map(|shortcut| shortcut.to_string())
     }
 
     pub(crate) fn shortcut_action_for_key(

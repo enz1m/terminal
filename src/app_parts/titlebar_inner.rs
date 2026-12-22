@@ -56,16 +56,27 @@ impl App {
                 id if id.starts_with("pane.") => "pane",
                 _ => "session",
             };
-            let action = Action::new(id, msg.clone())
+            let shortcut = self.shortcut(match id {
+                "session.history" => "overlay.history",
+                "app.ssh" => "overlay.ssh",
+                "app.settings" => "overlay.settings",
+                id => id,
+            });
+            let tooltip = match (&shortcut, icon) {
+                (_, "settings") => String::new(),
+                (Some(shortcut), _) => format!("{label} ({shortcut})"),
+                (None, _) => label.clone(),
+            };
+            let mut action = Action::new(id, msg.clone())
                 .with_label(label.clone())
                 .with_icon(Icon::named(icon));
+            if let Some(shortcut) = shortcut {
+                action = action.with_shortcut(shortcut);
+            }
             TitlebarActionItem::with_inline(Descriptor::new(id), action, move |_, _| {
                 let mut button = enz_toolbar_icon(icon, msg.clone())
                     .aria_label(label.clone())
-                    .tooltip(match icon {
-                        "settings" => "",
-                        _ => &label,
-                    });
+                    .tooltip(&tooltip);
                 if !grouped {
                     button = button.tokens(titlebar_icon_tokens());
                 }
