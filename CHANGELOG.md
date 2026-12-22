@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Settings has its pages in a sidebar, and local profiles have their own page.
+- After you close Settings, Space and Enter go to the terminal and no longer open Settings again.
 
 ## 0.1.22 — 2026-12-22
 

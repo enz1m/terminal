@@ -2,7 +2,8 @@
 //!
 //! Terminal renders one `EnzModalHost` whose surface is Settings, the SSH
 //! host list, or the SSH add/edit form (the manager takes priority). Settings
-//! captures the titlebar gear as its invoker; the manager captures none,
+//! captures the titlebar gear as its invoker, for a window with no pane to
+//! return to; the manager captures none,
 //! because it is reached from two interchangeable `server` icons whose
 //! presence depends on the responsive rung.
 //!
@@ -55,13 +56,23 @@ impl App {
     /// A logical Settings dismissal (the surface X / Done).
     pub(crate) fn dismiss_settings_focus(&mut self, cause: DismissCause) -> Task<Message> {
         self.settings_open = false;
-        self.settings_focus
-            .take()
-            .map_or_else(Task::none, |lifecycle| {
-                lifecycle
-                    .reduce::<Message>(ModalHostEvent::Dismissed(cause))
-                    .into_task()
-            })
+        let Some(lifecycle) = self.settings_focus.take() else {
+            return Task::none();
+        };
+        if self.main_window_shows_pane() {
+            return self.release_input_focus();
+        }
+        lifecycle
+            .reduce::<Message>(ModalHostEvent::Dismissed(cause))
+            .into_task()
+    }
+
+    /// While a pane is showing, it takes the keyboard back from Settings. The
+    /// gear must not be focused as well, or Space and Enter meant for the shell
+    /// would press it.
+    fn main_window_shows_pane(&self) -> bool {
+        self.main_window
+            .is_some_and(|window| self.session_index_for_window(window).is_some())
     }
 
     /// A logical manager dismissal. Any open form goes with it: the manager is
@@ -87,6 +98,9 @@ impl App {
         if outcome.dismissed().is_some() {
             self.settings_open = false;
             self.settings_focus = None;
+            if self.main_window_shows_pane() {
+                return self.release_input_focus();
+            }
         }
         outcome.into_task()
     }
