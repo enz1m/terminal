@@ -295,18 +295,3 @@ impl App {
         self.dismissed_notices.retain(|id| live.contains(id));
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::review::probe::nodes_of;
-
-    const SIZE: iced::Size = iced::Size::new(1100.0, 800.0);
-
-    fn labels(app: &App) -> Vec<String> {
-        nodes_of(app.view(), SIZE)
-            .into_iter()
-            .filter_map(|node| node.semantics.label)
-            .collect()
-    }
-}

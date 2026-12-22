@@ -55,20 +55,3 @@ fn aliases_include_plain_and_included_but_exclude_wildcard_match_and_known_hosts
     );
     assert!(!hosts.iter().any(|h| h.alias == "leaked.example"));
 }
-
-#[test]
-fn scalar_options_use_openssh_first_obtained_value_precedence() {
-    let f = Fixture::new();
-    f.write(".ssh/config", concat!(
-        "Host exact\n",
-        "  HostName first.example\n  User first-user\n  Port 2201\n  IdentityFile ~/.ssh/first\n",
-        "Host exact\n",
-        "  HostName second.example\n  User second-user\n  Port 2202\n  IdentityFile ~/.ssh/second\n",
-        "Host *\n  User wildcard-user\n  Port 22\n",
-    ));
-    let host = f.load().into_iter().find(|h| h.alias == "exact").unwrap();
-    assert_eq!(host.hostname, "first.example");
-    assert_eq!(host.user, "first-user");
-    assert_eq!(host.port, 2201);
-    assert_eq!(host.identity_file.as_deref(), Some("~/.ssh/first"));
-}

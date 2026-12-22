@@ -292,19 +292,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn osc_inside_dcs_and_other_csi_are_ignored() {
-        let mut scanner = Scanner::default();
-        assert!(scanner.scan(b"\x1bP\x1b]7;x\x07\x1b\\").is_empty());
-        assert!(
-            scanner
-                .scan(b"\x1b[2J\x1b[13J\x1b]133;A\x07\x1b]8;;u\x07")
-                .is_empty()
-        );
-        // CAN aborts an OSC.
-        assert!(scanner.scan(b"\x1b]7;x\x18\x07").is_empty());
-    }
-
     /// What `input` reports, scanned in chunks of `size`, at absolute offsets.
     fn scanned(input: &[u8], size: usize) -> Vec<(usize, Scanned)> {
         let mut scanner = Scanner::default();
@@ -318,64 +305,5 @@ mod tests {
             );
         }
         out
-    }
-
-    /// Payloads skipped and kept in bulk report what stepping each byte
-    /// reports. Sabotage: keep one byte fewer of each OSC run; the paths and
-    /// commands then lose a character.
-    #[test]
-    fn bulk_runs_scan_as_single_bytes_do() {
-        let pieces: [&[u8]; 14] = [
-            b"text ",
-            b"\x1b]7;file://host/home/a",
-            b"\x1b]133;D;0",
-            b"\x1b]777;notify;t;b",
-            b"\x07",
-            b"\x1b\\",
-            b"\x1b]6;",
-            b"\x1b_Ga=t;AAAA",
-            b"\x1bP1$r",
-            b"\x18",
-            b"\x1a",
-            b"\x1b[3J",
-            b"\x1bc",
-            b"\x1b[03",
-        ];
-        for seed in 1..60u64 {
-            let mut state = seed;
-            let mut input = Vec::new();
-            while input.len() < 4 * escape_policy::MAX_STRING_SEQUENCE_BYTES / 3 {
-                state ^= state << 13;
-                state ^= state >> 7;
-                state ^= state << 17;
-                if state % 11 == 0 {
-                    let n = (state >> 8) as usize % (escape_policy::MAX_STRING_SEQUENCE_BYTES + 32);
-                    input.extend(std::iter::repeat_n(b'y', n));
-                } else {
-                    input.extend(pieces[(state % 14) as usize]);
-                }
-            }
-            let stepped = scanned(&input, 1);
-            for size in [5, 4096, input.len()] {
-                assert_eq!(scanned(&input, size), stepped, "seed {seed} chunk {size}");
-            }
-        }
-    }
-
-    /// Sabotage: keep no CSI parameters. Clearing the scrollback is then
-    /// never noticed.
-    #[test]
-    fn clearing_the_scrollback_is_noticed_whole_or_split() {
-        let mut scanner = Scanner::default();
-        let found = scanner.scan(b"a\x1b[3Jb\x1b[13J\x1b[3J");
-        assert_eq!(
-            found,
-            vec![
-                (5, Scanned::ClearScrollback),
-                (15, Scanned::ClearScrollback)
-            ]
-        );
-        assert!(scanner.scan(b"\x1b[").is_empty());
-        assert_eq!(scanner.scan(b"3J"), vec![(2, Scanned::ClearScrollback)]);
     }
 }

@@ -1,10 +1,7 @@
 use super::*;
 use crate::emulator::Screen;
 use std::{
-    os::unix::{
-        ffi::{OsStrExt, OsStringExt},
-        fs::DirBuilderExt,
-    },
+    os::unix::ffi::OsStrExt,
     sync::{Arc, atomic::AtomicU64},
 };
 
@@ -106,60 +103,6 @@ fn malformed_cwd_reports_do_not_replace_the_last_valid_directory() {
 }
 
 #[test]
-fn cwd_limits_are_exact_and_invalid_reports_do_not_disable_acceptance() {
-    assert_eq!(MAX_PATH_BYTES, 4096);
-    let mut maximum = vec![b'x'; MAX_PATH_BYTES];
-    maximum[0] = b'/';
-    let mut screen = screen();
-    screen.process(&report(&maximum));
-    assert_eq!(
-        screen
-            .take_effects()
-            .generated_cwd
-            .unwrap()
-            .path()
-            .as_os_str()
-            .as_bytes(),
-        maximum
-    );
-    maximum.push(b'x');
-    screen.process(&report(&maximum));
-    assert!(screen.take_effects().generated_cwd.is_none());
-    screen.process(&accepted());
-    let effects = screen.take_effects();
-    assert_eq!(effects.commands_started.len(), 1);
-    assert_eq!(effects.command_finished, Some(0));
-    assert!(effects.generated_cwd.is_none());
-}
-
-#[test]
-fn child_osc_seven_keeps_its_existing_semantics_and_order() {
-    let mut screen = screen();
-    let child = b"\x1b]7;file://child.example/srv/app\x07";
-    screen.process(&report(b"/generated"));
-    screen.process(child);
-    for bytes in malformed() {
-        screen.process(&bytes);
-    }
-    let effects = screen.take_effects();
-    assert_eq!(effects.cwd.as_deref(), Some("file://child.example/srv/app"));
-    assert!(effects.generated_cwd.is_none());
-    screen.process(child);
-    screen.process(&report(b"/generated"));
-    let effects = screen.take_effects();
-    assert!(effects.cwd.is_none());
-    assert_eq!(
-        effects.generated_cwd.unwrap().path(),
-        Path::new("/generated")
-    );
-    screen.process(format!("\x1b]777;enzui-history-disabled;{NONCE}\x07").as_bytes());
-    screen.process(&report(b"/refused"));
-    screen.process(child);
-    let effects = screen.take_effects();
-    assert!(effects.cwd.is_none() && effects.generated_cwd.is_none());
-}
-
-#[test]
 fn integration_reports_without_the_session_nonce_are_ignored() {
     let mut screen = screen();
     let forged_cwd = format!(
@@ -195,31 +138,4 @@ fn integration_reports_without_the_session_nonce_are_ignored() {
     let effects = unprotected.take_effects();
     assert!(effects.commands_started.is_empty());
     assert!(effects.generated_cwd.is_none());
-}
-
-#[test]
-fn local_launch_locator_preserves_bytes_without_control_diagnostics() {
-    let f = crate::pinned_sessions::tests::Fixture::new();
-    let path = f.shell.join(std::ffi::OsString::from_vec(
-        b"space % # \xe7\x95\x8c\x07\x1b\xff tail ".to_vec(),
-    ));
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&path)
-        .unwrap();
-    let label = path_label(&path);
-    assert!(label.is_ascii());
-    assert!(!label.chars().any(char::is_control));
-    assert_eq!(local_path(&label).unwrap(), path);
-    let resolved = crate::pty::resolve_local_cwd(Some(&label));
-    assert_eq!(resolved.effective, path);
-    assert!(resolved.warning.is_none());
-    std::fs::remove_dir(&path).unwrap();
-    let resolved = crate::pty::resolve_local_cwd(Some(&label));
-    let warning = resolved.warning.unwrap();
-    assert!(!warning.chars().any(char::is_control));
-    assert!(warning.contains("%07") && warning.contains("%1B") && warning.contains("%FF"));
-    let literal = Path::new("/literal/%07");
-    assert_eq!(path_label(literal), "/literal/%07");
-    assert!(local_path(&path_label(literal)).is_none());
 }

@@ -84,15 +84,3 @@ impl App {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn ids(app: &App) -> Vec<&'static str> {
-        app.titlebar_commands()
-            .into_iter()
-            .map(|(id, ..)| id)
-            .collect()
-    }
-}

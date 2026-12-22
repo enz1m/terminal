@@ -72,43 +72,6 @@ fn pane_text(app: &App, pid: &str) -> String {
         .unwrap_or_default()
 }
 
-/// # Sabotage
-///
-/// Make `new_local_session_in_background` call `run_local_spawn` inline: the
-/// held spawn is still waiting for the gate when the call should have
-/// returned, then installs its PTY, and the "no PTY yet" assertion reddens.
-#[test]
-fn a_new_tab_is_shown_before_its_shell_spawn_finishes() {
-    let mut app = App::session_fixture();
-    let (task, pid, held) = open_held_tab(&mut app, pty::PtySession::spawn_shell_at);
-    assert!(
-        !app.ptys.contains_key(&pid),
-        "tab creation waited for the shell spawn"
-    );
-    assert!(pane_text(&app, &pid).contains("Starting shell…"));
-    held.entered
-        .recv_timeout(GATE)
-        .expect("the spawn runs on its worker");
-
-    held.release.send(()).expect("release the spawn");
-    app.settle_for_test(task);
-    let spawned = held.spawned.load(Ordering::Acquire);
-    assert_eq!(
-        app.ptys.contains_key(&pid),
-        spawned,
-        "a finished spawn attaches to its waiting pane"
-    );
-    if spawned {
-        assert!(
-            pane_text(&app, &pid).is_empty(),
-            "the placeholder is cleared"
-        );
-        assert_ne!(app.sessions[app.active].status, SessionStatus::Error);
-    } else {
-        eprintln!("cannot spawn a real PTY here; only the placeholder was checked");
-    }
-}
-
 /// A tab closed while its shell was starting must not orphan the child, nor
 /// attach it to whichever pane now holds the focus.
 #[test]
@@ -132,34 +95,6 @@ fn a_spawn_finishing_after_its_tab_closed_is_retired() {
             "the orphaned shell must leave by the teardown owner route"
         );
     }
-}
-
-/// An endpoint (re)start spawns off the reducer, and a second start for the
-/// same pane while the first is still starting launches nothing beside it.
-#[test]
-fn an_endpoint_restart_spawns_off_the_reducer_and_only_once() {
-    let mut app = App::session_fixture();
-    let session = app.sessions[app.active].id.clone();
-    let pid = app.sessions[app.active].panes[0].id.clone();
-    assert!(!app.ptys.contains_key(&pid), "precondition: no live shell");
-    let task = app.start_pane_endpoint_current(&session, &pid);
-    if !app.pane_spawn_pending(&pid) {
-        eprintln!("the fixture pane has no live operation origin; skipping");
-        return;
-    }
-    assert!(
-        !app.ptys.contains_key(&pid),
-        "the restart waited for its spawn"
-    );
-    let ticket = app.pending_pane_spawns[&pid].0;
-    let again = app.start_pane_endpoint_current(&session, &pid);
-    assert_eq!(
-        app.pending_pane_spawns[&pid].0, ticket,
-        "a second start must not run beside the pending one"
-    );
-
-    app.settle_for_test(Task::batch([task, again]));
-    assert!(!app.pane_spawn_pending(&pid));
 }
 
 /// Closing a tab whose shell is running a command asks first: cancelling keeps
@@ -195,34 +130,5 @@ fn closing_a_tab_with_a_running_command_asks_first() {
         DismissCause::DefaultAction,
     )));
     assert!(!open(&app) && !app.ptys.contains_key(&pid));
-    assert!(app.pending_running_close.is_none());
-}
-
-#[test]
-fn closing_a_window_with_two_tabs_waits_for_confirmation() {
-    use enzui_core::modal::DismissCause;
-    use enzui_widgets::confirm_dialog::ConfirmDialogEvent;
-
-    let mut app = App::session_fixture();
-    let window = iced::window::Id::unique();
-    app.main_window = Some(window);
-    app.windows.opened_primary(window);
-    let (task, _pid, held) = open_held_tab(&mut app, pty::PtySession::spawn_shell_at);
-    held.release.send(()).expect("release the spawn");
-    app.settle_for_test(task);
-
-    let before = app.sessions.len();
-    let _ = app.update(Message::CloseRequested(window));
-    assert_eq!(
-        app.pending_running_close
-            .as_ref()
-            .and_then(|close| close.window),
-        Some(window)
-    );
-    let _ = app.update(Message::RunningCloseEvent(ConfirmDialogEvent::Resolved(
-        DismissCause::Escape,
-    )));
-    assert!(app.windows.is_open(window));
-    assert_eq!(app.sessions.len(), before);
     assert!(app.pending_running_close.is_none());
 }

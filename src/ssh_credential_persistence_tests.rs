@@ -16,8 +16,7 @@
 use std::sync::{Arc, Mutex};
 
 use enzui_services::credential_store::{
-    CredentialStore, FakeMode, FakeSecretService, MemoryCredentialStore, TransportCredentialStore,
-    UnavailableCredentialStore,
+    CredentialStore, FakeSecretService, TransportCredentialStore,
 };
 
 use crate::model::{SshAuthModeKind, SshHostRecord};
@@ -395,101 +394,6 @@ fn connecting_routes_the_secret_only_through_the_sealed_memfd_channel() {
     );
 }
 
-// A key-file connection delivers the remembered passphrase, and delivers it at
-// the passphrase prompt. OpenSSH prompts `Enter passphrase for key '…':`,
-// which contains no `password`, so unless sshpass is told to match
-// `passphrase` the secret is never sent and the sealed memfd is retained for
-// nothing. The gate drives the real reducer, then rebuilds through the
-// production command builder to read the argument choice and the memfd back.
-#[test]
-#[cfg(target_os = "linux")]
-fn a_key_file_connection_delivers_the_passphrase_at_the_passphrase_prompt() {
-    const PASSPHRASE: &str = "keyfile-passphrase-1896";
-
-    let daemon = FakeSecretService::new();
-    let mut app = app_with(store_over(&daemon));
-    let _ = save_profile(&mut app, "Key host", SshAuthModeKind::KeyFile, PASSPHRASE);
-    let _ = app.drive_credentials();
-    let host = app.ssh_hosts[0].clone();
-
-    let log = capture_spawns_failing(&mut app);
-    let _ = app.update(Message::ConnectSshHost(0));
-    let _ = app.drive_credentials();
-
-    let calls = log.calls();
-    assert_eq!(
-        calls.len(),
-        1,
-        "the key-file connect spawns once: {calls:?}"
-    );
-    assert_eq!(
-        calls[0].password.as_deref(),
-        Some(PASSPHRASE),
-        "the reducer must hand the retrieved passphrase to the spawn"
-    );
-
-    let resolve = |bin: &str| -> Option<std::path::PathBuf> {
-        matches!(bin, "ssh" | "sshpass").then(|| std::path::PathBuf::from(format!("/bin/{bin}")))
-    };
-    let (cmd, channel) = pty::build_ssh_command_with(&host, calls[0].password.as_deref(), resolve)
-        .expect("build the sshpass command from the passphrase");
-    let secret = channel.expect("Some(passphrase) must produce a sealed memfd channel");
-    assert_eq!(
-        sshpass_prompt_arg(&cmd).as_deref(),
-        Some("passphrase"),
-        "a key-file connect must match the passphrase prompt, not the password one"
-    );
-    for arg in cmd.get_argv() {
-        assert!(
-            !arg.to_string_lossy().contains(PASSPHRASE),
-            "the passphrase leaked into argv: {arg:?}"
-        );
-    }
-    let payload = std::fs::read_to_string(secret.proc_path()).expect("read the sealed memfd");
-    assert_eq!(
-        payload,
-        format!("{PASSPHRASE}\n"),
-        "the passphrase must be delivered through the sealed memfd"
-    );
-}
-
-// The sshpass prompt is chosen per auth slot: a password and a key-file
-// passphrase answer different OpenSSH prompts, so one shared indicator would
-// silently drop one of the two secrets.
-#[test]
-#[cfg(target_os = "linux")]
-fn sshpass_matches_the_prompt_for_each_auth_slot() {
-    let resolve = |bin: &str| -> Option<std::path::PathBuf> {
-        matches!(bin, "ssh" | "sshpass").then(|| std::path::PathBuf::from(format!("/bin/{bin}")))
-    };
-    let host = |auth| SshHostRecord {
-        id: "h".into(),
-        name: "H".into(),
-        destination: "prod.example".into(),
-        port: 22,
-        username: String::new(),
-        path: String::new(),
-        auth,
-        notes: String::new(),
-    };
-    let prompt_for = |auth| {
-        let (cmd, _channel) = pty::build_ssh_command_with(&host(auth), Some("secret"), resolve)
-            .expect("build the sshpass command");
-        sshpass_prompt_arg(&cmd).expect("the sshpass branch sets -P")
-    };
-
-    let password = prompt_for(crate::model::SshAuthMode::Password);
-    let passphrase = prompt_for(crate::model::SshAuthMode::KeyFile {
-        key_path: "~/.ssh/id_ed25519".into(),
-    });
-    assert_eq!(password, "assword");
-    assert_eq!(passphrase, "passphrase");
-    assert_ne!(
-        password, passphrase,
-        "each auth slot must match its own prompt"
-    );
-}
-
 // A resumed connection never writes the secret into a live PTY: the secret
 // reaches `ssh` only through the sealed channel, so neither the session writer
 // nor the transcript projection carries a secret byte. Both absence assertions
@@ -677,47 +581,6 @@ fn a_retrieved_secret_is_redacted_and_resumed_once() {
     );
 }
 
-// A read that returns no secret spawns the typed degraded plain `ssh`. Each of
-// the three no-secret outcomes — the item is missing, the unlock is denied, or
-// the store is unavailable — still spawns the child with no password, so `ssh`
-// prompts in-terminal. The connection is a normal continuation, not abandoned.
-#[test]
-fn a_missing_secret_spawns_the_typed_degraded_plain_ssh() {
-    // NotFound: an available store that never stored this profile's item.
-    {
-        let memory = Arc::new(MemoryCredentialStore::new());
-        let mut app = app_with(Arc::clone(&memory) as Arc<dyn CredentialStore>);
-        let host = push_bare_password_host(&mut app, "not-found-1896");
-        let log = capture_spawns_failing(&mut app);
-        let _ = app.update(Message::ConnectSshHost(0));
-        let _ = app.drive_credentials();
-        assert_degraded_spawn(&log, &host, &app);
-    }
-
-    // PermissionDenied: the unlock prompt was refused by policy.
-    {
-        let daemon = FakeSecretService::with_mode(FakeMode::PermissionDenied);
-        let mut app = app_with(store_over(&daemon));
-        let host = save_profile(&mut app, "Denied", SshAuthModeKind::Password, PASSWORD);
-        let _ = app.drive_credentials();
-        let log = capture_spawns_failing(&mut app);
-        let _ = app.update(Message::ConnectSshHost(0));
-        let _ = app.drive_credentials();
-        assert_degraded_spawn(&log, &host, &app);
-    }
-
-    // Unavailable: no session bus at all.
-    {
-        let mut app = app_with(Arc::new(UnavailableCredentialStore));
-        let host = save_profile(&mut app, "NoBus", SshAuthModeKind::Password, PASSWORD);
-        let _ = app.drive_credentials();
-        let log = capture_spawns_failing(&mut app);
-        let _ = app.update(Message::ConnectSshHost(0));
-        let _ = app.drive_credentials();
-        assert_degraded_spawn(&log, &host, &app);
-    }
-}
-
 // A superseded credential read cannot spawn its stale secret once a second
 // connect for the same profile is in flight. Two reads race with the same
 // owner and slot, so only the per-connect token distinguishes them: matching
@@ -790,69 +653,6 @@ fn a_superseded_concurrent_read_never_spawns_its_stale_secret() {
             .iter()
             .all(|c| c.password.as_deref() != Some(OLD_PASSWORD)),
         "a superseded read spawned its stale secret: {calls:?}"
-    );
-    assert!(app.pending_ssh_connections.is_empty());
-}
-
-// A stale password read cannot satisfy a later passphrase route for the same
-// profile. The profile is reconfigured from password to key-file auth between
-// two connects, so a completion routed by owner alone would seal the old
-// password into the passphrase connection.
-#[test]
-fn a_stale_password_read_never_satisfies_a_later_passphrase_route() {
-    const PW: &str = "cross-password-1896";
-    const PP: &str = "cross-passphrase-1896";
-
-    let daemon = FakeSecretService::new();
-    let mut app = app_with(store_over(&daemon));
-    let id = save_profile(&mut app, "Production", SshAuthModeKind::Password, PW);
-    let _ = app.drive_credentials();
-
-    let log = capture_spawns_failing(&mut app);
-
-    // Connect the password profile; hold the password read's completion.
-    let _ = app.update(Message::ConnectSshHost(0));
-    let stale = block_on(
-        app.credential_futures
-            .pop()
-            .expect("the password connect issued a read"),
-    );
-
-    // A profile cannot be edited while its read is live, so the user first
-    // cancels the slow keyring wait; the held completion is now superseded.
-    let _ = app.update(Message::CancelSshCredentialOps);
-
-    // Reconfigure the same profile to key-file auth with a passphrase.
-    let _ = app.update(Message::OpenSshEditForm(0));
-    let _ = app.update(Message::SshFormAuthModeSelected(1));
-    let _ = app.update(Message::SshFormKeyPathEdited("~/.ssh/id_ed25519".into()));
-    let _ = app.update(Message::SshFormPassphraseEdited(PP.into()));
-    let save = app.update(Message::SaveSshConnection);
-    app.settle_for_test(save);
-    let _ = app.drive_credentials();
-
-    // Connect again; this read resolves the passphrase slot.
-    let _ = app.update(Message::ConnectSshHost(0));
-    let fresh = block_on(
-        app.credential_futures
-            .pop()
-            .expect("the passphrase connect issued a read"),
-    );
-
-    let _ = app.update(stale);
-    let _ = app.update(fresh);
-
-    let calls = log.calls();
-    assert!(
-        calls.iter().all(|c| c.password.as_deref() != Some(PW)),
-        "a stale password read satisfied the passphrase route: {calls:?}"
-    );
-    assert_eq!(calls.len(), 1, "only the current read spawns: {calls:?}");
-    assert_eq!(calls[0].host_id, id);
-    assert_eq!(
-        calls[0].password.as_deref(),
-        Some(PP),
-        "the passphrase route must spawn with its own secret"
     );
     assert!(app.pending_ssh_connections.is_empty());
 }

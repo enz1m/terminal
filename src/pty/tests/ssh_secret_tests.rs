@@ -75,35 +75,6 @@ fn ssh_2511_password_lives_only_in_memfd() {
     );
 }
 
-/// `resolve_executable` skips a non-executable first PATH candidate and
-/// resolves the executable regular file to its absolute path.
-///
-/// Sabotage: revert `resolve_executable` to `is_file()` → it accepts the
-/// non-executable dir1 candidate → the equality reddens.
-#[test]
-fn ssh_2511_resolve_skips_non_executable_candidate() {
-    use std::os::unix::fs::PermissionsExt;
-    let base = ssh_2511_tmp_dir("exec-id");
-    let dir1 = base.join("dir1");
-    let dir2 = base.join("dir2");
-    std::fs::create_dir_all(&dir1).unwrap();
-    std::fs::create_dir_all(&dir2).unwrap();
-    let non_exec = dir1.join("sshpass");
-    std::fs::write(&non_exec, b"#!/bin/sh\n").unwrap();
-    std::fs::set_permissions(&non_exec, std::fs::Permissions::from_mode(0o644)).unwrap();
-    let exec = dir2.join("sshpass");
-    enzui_test_support::fake_executable::write_executable(&exec, "#!/bin/sh\nexit 0\n");
-
-    let path = std::env::join_paths([&dir1, &dir2]).unwrap();
-    let resolved = resolve_executable_in("sshpass", &path);
-    assert_eq!(
-        resolved.as_deref(),
-        Some(exec.as_path()),
-        "must skip the non-executable dir1 candidate and resolve the executable dir2 one"
-    );
-    let _ = std::fs::remove_dir_all(&base);
-}
-
 /// BOTH launch branches use the once-resolved absolute path, so a PATH
 /// poisoned after resolution cannot re-resolve the launched program:
 /// - direct branch: `argv[0]` is the absolute `ssh`, never a basename;

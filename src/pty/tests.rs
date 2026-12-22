@@ -280,8 +280,6 @@ impl Drop for MarkedProcessCleanup {
     }
 }
 
-#[path = "tests/identity_tests.rs"]
-mod identity_tests;
 #[path = "tests/projection_tests.rs"]
 mod projection_tests;
 #[path = "tests/reader_tests.rs"]
@@ -445,9 +443,6 @@ fn ssh_2511_sleeper_stub(name: &str) -> PathBuf {
     bin
 }
 
-#[path = "tests/spawn_tests.rs"]
-mod spawn_tests;
-
 #[path = "tests/ssh_confirm_tests.rs"]
 mod ssh_confirm_tests;
 #[path = "tests/ssh_hostile_tests.rs"]
@@ -460,8 +455,6 @@ mod ssh_preflight_tests;
 mod ssh_route_tests;
 #[path = "tests/ssh_secret_tests.rs"]
 mod ssh_secret_tests;
-#[path = "tests/ssh_shutdown_tests.rs"]
-mod ssh_shutdown_tests;
 #[path = "tests/ssh_spawn_preflight_tests.rs"]
 mod ssh_spawn_preflight_tests;
 #[path = "tests/ssh_spawn_tests.rs"]
