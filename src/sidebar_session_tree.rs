@@ -354,8 +354,8 @@ pub(crate) fn sidebar_session_tree(
                     ),
                 )
                 .size(20.0, 12.0)
-                .aria_label(close.clone())
-                .tooltip(close)
+                .aria_label(close)
+                .tooltip("")
                 .into_element(),
             );
             // Small, in the row's top-right corner, clear of the text.

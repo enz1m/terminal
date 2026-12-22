@@ -92,7 +92,8 @@ impl App {
                 .with_icon(Icon::named("plus")),
             move |action, _| {
                 let mut button = enz_toolbar_icon("plus", action.message().clone())
-                    .label(action.label().to_owned())
+                    .aria_label(action.label().to_owned())
+                    .tooltip("")
                     .id(crate::focus_ids::new_local_titlebar_id(false));
                 if !grouped {
                     button = button.tokens(titlebar_icon_tokens());

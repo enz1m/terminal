@@ -331,8 +331,8 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
         let button = |icon, what, source, action: fn(String) -> ProfileAction| {
             let label = i18n::format(i18n::localizer(), source, &[("name", &profile.name)]);
             enz_toolbar_icon(icon, Message::LocalProfile(action(profile.name.clone())))
-                .aria_label(label.clone())
-                .tooltip(label)
+                .aria_label(label)
+                .tooltip("")
                 .id(button_id(what, &profile.name))
         };
         enz_preferences_row(profile.name.as_str())

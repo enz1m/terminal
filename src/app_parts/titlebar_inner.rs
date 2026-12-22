@@ -60,7 +60,12 @@ impl App {
                 .with_label(label.clone())
                 .with_icon(Icon::named(icon));
             TitlebarActionItem::with_inline(Descriptor::new(id), action, move |_, _| {
-                let mut button = enz_toolbar_icon(icon, msg.clone()).label(label.clone());
+                let mut button = enz_toolbar_icon(icon, msg.clone())
+                    .aria_label(label.clone())
+                    .tooltip(match icon {
+                        "settings" => "",
+                        _ => &label,
+                    });
                 if !grouped {
                     button = button.tokens(titlebar_icon_tokens());
                 }
