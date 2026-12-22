@@ -50,7 +50,7 @@ Keywords[pt_BR]=terminal;shell;comando;console;ssh;
 Keywords[sv]=terminal;skal;shell;kommando;konsol;ssh;
 
 [Desktop Action new-window]
-Name=New Window
+Name=New window
 Name[de]=Neues Fenster
 Name[es]=Nueva ventana
 Name[fr]=Nouvelle fenêtre
