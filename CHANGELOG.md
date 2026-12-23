@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.23 — 2026-12-23
+
+- Find takes the keyboard when you click it, closes with Escape and gives the keyboard back.
+- Pick a local profile from a list.
+- The window menu shows shortcuts in their own column.
+- Settings choices are simple menus.
+- Settings has a sidebar with its pages.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## Unreleased
 
 - Settings has its pages in a sidebar, and local profiles have their own page.
