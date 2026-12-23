@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24 — 2026-12-23
+
+- The Terminal's content has rounded corners that match the window.
+
 ## 0.1.23 — 2026-12-23
 
 - Find takes the keyboard when you click it, closes with Escape and gives the keyboard back.
