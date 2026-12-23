@@ -76,7 +76,14 @@ impl App {
             };
             search = search.results(results).results_open(true);
         }
-        search.into()
+        let origin = self.sessions.get(self.active).and_then(|session| {
+            let pane = session.panes.get(session.active_pane)?;
+            self.input_origin(&session.id, &pane.id)
+        });
+        match origin {
+            Some(origin) => crate::input_surface::find_field(search.into(), origin),
+            None => search.into(),
+        }
     }
 
     /// Keep session creation reachable when the sidebar is off screen.

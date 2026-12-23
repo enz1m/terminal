@@ -324,5 +324,25 @@ fn closing_settings_returns_the_keyboard_to_the_terminal_alone() {
     assert_eq!(focused, None, "a control would take Space from the shell");
 }
 
+#[test]
+fn a_click_into_find_takes_the_keyboard_from_the_terminal() {
+    let mut f = fixture();
+    let main = f.main;
+    dispatch(&mut f.app, Message::WindowFocusChanged(main, true));
+    assert!(f.app.grid_has_focus(Some(main)));
+
+    let mut ui = iced_test::Simulator::with_size(
+        iced::Settings::default(),
+        iced::Size::new(1400.0, 900.0),
+        f.app.view_window(main),
+    );
+    ui.click(iced_test::selector::id(crate::find_field_id()))
+        .unwrap();
+    for message in ui.into_messages().collect::<Vec<_>>() {
+        dispatch(&mut f.app, message);
+    }
+    assert!(!f.app.grid_has_focus(Some(main)));
+}
+
 #[path = "window_input_tests/detached_tests.rs"]
 mod detached_tests;

@@ -2,7 +2,11 @@ use crate::{Message, operation_origin::OperationOrigin};
 use iced::advanced::input_method::{InputMethod, Preedit, Purpose};
 use iced::advanced::{
     Layout, Shell, Widget, layout, mouse, overlay, renderer,
-    widget::{Operation, Tree, tree},
+    widget::{
+        self, Operation, Tree,
+        operation::{Outcome, focusable},
+        tree,
+    },
 };
 use iced::{Element, Event, Length, Point, Rectangle, Size, Vector, touch};
 
@@ -281,5 +285,139 @@ impl Widget<Message, iced::Theme, iced::Renderer> for InputSurface<'_> {
             translation,
             window,
         )
+    }
+}
+
+/// The titlebar's Find field. The titlebar keeps a press from reaching the
+/// terminal, which therefore learns here that it lost the keyboard.
+pub(crate) fn find_field(
+    child: Element<'_, Message>,
+    origin: OperationOrigin,
+) -> Element<'_, Message> {
+    Element::new(FindField { child, origin })
+}
+
+struct FindField<'a> {
+    child: Element<'a, Message>,
+    origin: OperationOrigin,
+}
+
+impl Widget<Message, iced::Theme, iced::Renderer> for FindField<'_> {
+    fn size(&self) -> Size<Length> {
+        self.child.as_widget().size()
+    }
+    fn tag(&self) -> tree::Tag {
+        self.child.as_widget().tag()
+    }
+    fn state(&self) -> tree::State {
+        self.child.as_widget().state()
+    }
+    fn diff(&mut self, tree: &mut Tree) {
+        self.child.as_widget_mut().diff(tree);
+    }
+    fn layout(&mut self, tree: &mut Tree, renderer: &iced::Renderer, limits: &layout::Limits) {
+        self.child.as_widget_mut().layout(tree, renderer, limits);
+    }
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &iced::Theme,
+        style: &renderer::Style,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        self.child
+            .as_widget()
+            .draw(tree, renderer, theme, style, layout, cursor, viewport);
+    }
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        self.child
+            .as_widget_mut()
+            .operate(tree, layout, viewport, renderer, operation);
+    }
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        self.child
+            .as_widget_mut()
+            .update(tree, event, layout, cursor, renderer, shell, viewport);
+        if matches!(
+            event,
+            Event::Mouse(iced::mouse::Event::ButtonPressed(iced::mouse::Button::Left))
+                | Event::Touch(touch::Event::FingerPressed { .. })
+        ) {
+            let mut field = focusable::is_focused(crate::find_field_id());
+            self.child.as_widget_mut().operate(
+                tree,
+                layout,
+                viewport,
+                renderer,
+                &mut widget::operation::black_box(&mut field),
+            );
+            if let Outcome::Some(true) = field.finish() {
+                shell.publish(Message::PaneInput(
+                    self.origin.clone(),
+                    Box::new(Message::InputFocus(false)),
+                ));
+            }
+        }
+    }
+    fn frame_interest(&self, tree: &Tree) -> bool {
+        self.child.as_widget().frame_interest(tree)
+    }
+    fn update_frame(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        self.child
+            .as_widget_mut()
+            .update_frame(tree, event, layout, cursor, renderer, shell, viewport);
+    }
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        self.child
+            .as_widget()
+            .mouse_interaction(tree, layout, cursor, viewport, renderer)
+    }
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+        window: iced::Size,
+    ) -> Vec<overlay::Element<'b, Message, iced::Theme, iced::Renderer>> {
+        self.child
+            .as_widget_mut()
+            .overlay(tree, layout, renderer, viewport, translation, window)
     }
 }
