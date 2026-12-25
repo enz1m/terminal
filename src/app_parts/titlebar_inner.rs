@@ -10,10 +10,6 @@ impl App {
         // Commands are declared directly on the titlebar. Its layout
         // reserves Close before handing the residual to the shared action bar,
         // so no generic pushed child or app-owned compact fold can cover it.
-        let grouped = self
-            .sessions
-            .get(self.active)
-            .is_some_and(|session| session.panes.len() > 1);
         let mut commands = self.titlebar_commands();
         if carries_sidebar_destinations {
             // The sidebar's own `server` icon is off screen, so this is
@@ -76,10 +72,8 @@ impl App {
             TitlebarActionItem::with_inline(Descriptor::new(id), action, move |_, _| {
                 let mut button = enz_toolbar_icon(icon, msg.clone())
                     .aria_label(label.clone())
-                    .tooltip(&tooltip);
-                if !grouped {
-                    button = button.tokens(titlebar_icon_tokens());
-                }
+                    .tooltip(&tooltip)
+                    .tokens(titlebar_icon_tokens());
                 if id == "app.settings" {
                     button = button.id(settings_button_id());
                 }
@@ -90,9 +84,6 @@ impl App {
 
         enz_title_bar()
             .center(self.titlebar_find())
-            // Transparent chrome reveals the surface selected below: the ANSI
-            // canvas for an ordinary terminal, and shell background for a
-            // grouped workspace.
             .tone(enzui_widgets::surface::SurfaceTone::Transparent)
             .id("terminal-emulator-window")
             .actions(items, Message::ToggleTitlebarOverflow)
@@ -109,7 +100,7 @@ impl App {
             // 4.5:1 icon-only floor.
             .action_collector(enzui_widgets::action_bar::Collector::Kebab {
                 icon: "ellipsis-vertical".to_owned(),
-                tokens: (!grouped).then(titlebar_icon_tokens),
+                tokens: Some(titlebar_icon_tokens()),
             })
             .overflow_open(self.titlebar_overflow_open)
             // Stable target for keyboard and accessibility navigation.
