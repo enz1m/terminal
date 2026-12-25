@@ -103,7 +103,12 @@
   <url type="bugtracker">https://github.com/enz1m/terminal/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/terminal/fdd8df13bd0206db140f742b82c82026edb5c042/docs/screenshots/basic-dark.png</image>
+      <caption>Terminal with two split panes</caption>
+      <image>https://raw.githubusercontent.com/enz1m/terminal/0c4ced08fae9f4a71ce8606bac6893bdef939872/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Terminal in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/terminal/0c4ced08fae9f4a71ce8606bac6893bdef939872/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
 </component>
