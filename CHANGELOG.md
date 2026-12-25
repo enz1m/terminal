@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.25 — 2026-12-26
+
+- The title bars of split views use the colours of the terminal.
+- Text fields have an edit menu, and text and glass are drawn more cleanly.
+
 ## 0.1.24 — 2026-12-23
 
 - The Terminal's content has rounded corners that match the window.
