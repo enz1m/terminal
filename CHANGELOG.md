@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.26 — 2026-12-26
+
+- In full screen, the app reaches every edge of the screen.
+
 ## 0.1.25 — 2026-12-26
 
 - The title bars of split views use the colours of the terminal.
