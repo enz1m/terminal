@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.1.24 — 2026-12-23
+
+- The Terminal's content has rounded corners that match the window.
+
+## 0.1.23 — 2026-12-23
+
+- Find takes the keyboard when you click it, closes with Escape and gives the keyboard back.
+- Pick a local profile from a list.
+- The window menu shows shortcuts in their own column.
+- Settings choices are simple menus.
+- Settings has a sidebar with its pages.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
+## Unreleased
+
+- Settings has its pages in a sidebar, and local profiles have their own page.
+- After you close Settings, Space and Enter go to the terminal and no longer open Settings again.
+- Esc closes Find while you are typing in its field.
+- Screen readers land in the focused terminal when a tab is split.
+
+## 0.1.22 — 2026-12-22
+
+- The sidebar is now the only list of sessions, so the tab bar in the title bar is gone.
+- The terminal stays dark in Light mode.
+
+## 0.1.21 — 2026-12-20
+
+- Open About in Settings to see the app version, licence, website and source code.
+
+## 0.1.20 — 2026-12-20
+
+- The terminal pane now follows the window corners for a more even border.
+
 ## 0.1.19 — 2026-12-16
 
 - Screen readers can now see and read the app.

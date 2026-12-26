@@ -39,11 +39,10 @@ impl App {
         // A press on the terminal surface TAKES keyboard
         // ownership away from the chrome.
         //
-        // Closing Settings restores focus to its invoker, the titlebar gear, so
-        // focus does not vanish for assistive tech. The transcript is a
-        // `text_grid`, which registers no focusable of its own, so without this
-        // a click on it would leave the gear focused and the next Space or
-        // Enter would re-open the dialog instead of reaching the shell.
+        // The transcript is a `text_grid`, which registers no focusable of its
+        // own, so without this a click on it would leave a titlebar button
+        // focused and the next Space or Enter would press that button instead
+        // of reaching the shell.
         //
         // The fix runs the framework's own `release_all_focus` operation over
         // the real tree, so it is the pointer press — not an app-global key

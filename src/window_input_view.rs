@@ -175,7 +175,7 @@ impl App {
         window: iced::window::Id,
         session: &model::Session,
     ) -> Element<'_, Message> {
-        use iced::widget::{Space, button, row, text_input};
+        use iced::widget::{Space, button, row};
         let Some(state) = self
             .window_inputs
             .get(&window)
@@ -190,10 +190,15 @@ impl App {
         else {
             return Space::new().height(0.0).into();
         };
-        let field = text_input(crate::i18n::label("Find in this pane"), &state.find.query)
-            .id(find_id(window))
-            .on_input(Message::FindQueryChanged)
-            .on_submit(Message::FindNext);
+        let field = enzui_widgets::search_field::enz_search_field(
+            &state.find.query,
+            Message::FindQueryChanged,
+        )
+        .placeholder(crate::i18n::label("Find in this pane"))
+        .responsive(false)
+        .id(find_id(window))
+        .on_submit(Message::FindNext)
+        .into_element();
         let bar = row![
             field,
             button(crate::i18n::label("Previous")).on_press(Message::FindPrev),

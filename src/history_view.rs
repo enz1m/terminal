@@ -179,7 +179,7 @@ impl App {
                             Message::CopyHistoryCommand(item.command.clone()),
                         )
                         .aria_label(copy_label)
-                        .tooltip(crate::i18n::label("Copy command"))
+                        .tooltip("")
                         .into_element(),
                         // "a paste button right to the copy".
                         // `clipboard-paste` is the Lucide name for the

@@ -888,10 +888,4 @@ pub(crate) fn pin_ssh_hostname(cmd: &mut CommandBuilder, hostname: &str) -> Resu
 }
 
 #[cfg(test)]
-pub(crate) use errors::PtyFailureKind;
-#[cfg(test)]
-use identity::{LeaderIdentityState, rescan_until_stable};
-#[cfg(test)]
-use ssh::build_remote_command;
-#[cfg(test)]
-pub(crate) use teardown::ProcessTeardownDebt;
+use identity::LeaderIdentityState;

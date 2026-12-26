@@ -64,10 +64,9 @@ pub(crate) struct App {
     pub(crate) toast_expiry: ToastExpirySchedule,
     /// The one resolved shortcut table borrowed by capture, labels, and dispatch.
     pub(crate) shortcuts: EditableShortcutCatalog<String>,
-    /// Selected Settings page and narrow stacked-navigation depth.
+    /// Selected Settings page.
     pub(crate) settings_page: String,
-    pub(crate) settings_drilled_in: bool,
-    pub(crate) local_profile_draft: crate::local_profiles::LocalProfile,
+    pub(crate) profile_window: Option<crate::local_profiles::ProfileWindow>,
     /// Controlled shortcut recorder and its last validation/conflict feedback.
     pub(crate) shortcut_armed: Option<String>,
     pub(crate) shortcut_feedback: Option<(String, String)>,
@@ -219,6 +218,8 @@ pub(crate) struct App {
     /// it only on the matching generation. A rapid reopen mints a new key that
     /// the previous close's late settlement cannot destroy.
     pub(crate) settings_presentation: ModalPresentation<()>,
+    /// Title of the settings row whose menu is open.
+    pub(crate) settings_menu: Option<&'static str>,
     /// Focus owner retained beside the live Settings presentation.
     pub(crate) settings_focus: Option<enzui_widgets::modal_host::ModalFocusLifecycle>,
     // ---- SSH connection manager state ---------------------------------

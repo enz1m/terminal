@@ -3,7 +3,9 @@
 use super::*;
 use crate::operation_origin::tests::complete;
 use crate::{grid_view, pty, session_store, settings_store};
+use enzui_core::modal::DismissCause;
 use enzui_core::persist::{InMemoryBackend, Store};
+use enzui_widgets::modal_host::ModalHostEvent;
 use iced::futures::StreamExt;
 use iced::keyboard::{
     Location,
@@ -184,21 +186,35 @@ fn dispatch(app: &mut App, message: Message) {
     settle(app, task);
 }
 
-fn command_focus_releases(
-    app: &mut App,
-    message: Message,
-) -> Vec<(iced::window::Id, Box<dyn iced::advanced::widget::Operation>)> {
-    let task = app.update(message);
-    let mut actions = iced_test::runtime::task::into_stream(task).expect("pane work");
-    let mut releases = Vec::new();
-    while let Some(action) = complete(actions.next()) {
-        match action {
-            Action::WidgetIn { window, operation } => releases.push((window, operation)),
-            Action::Output(message) => dispatch(app, message),
-            _ => {}
+/// Reduces `message` and runs the focus work it returns over the main window.
+fn focus_after(app: &mut App, message: Message) -> Option<iced::Rectangle> {
+    use iced::advanced::widget::operation::Outcome;
+    let window = app.main_window.unwrap();
+    let actions = iced_test::runtime::task::into_stream(app.update(message));
+    let mut ui = iced_test::Simulator::with_size(
+        iced::Settings::default(),
+        iced::Size::new(1400.0, 900.0),
+        app.view_window(window),
+    );
+    if let Some(mut actions) = actions {
+        while let Some(action) = complete(actions.next()) {
+            let mut next = match action {
+                Action::Widget(operation) => Some(operation),
+                Action::WidgetIn {
+                    window: target,
+                    operation,
+                } if target == window => Some(operation),
+                _ => None,
+            };
+            while let Some(mut operation) = next.take() {
+                ui.operate(operation.as_mut());
+                if let Outcome::Chain(chained) = operation.finish() {
+                    next = Some(chained);
+                }
+            }
         }
     }
-    releases
+    focused_bounds(&mut ui)
 }
 
 fn focused_bounds<M>(ui: &mut iced_test::Simulator<'_, M>) -> Option<iced::Rectangle> {
@@ -291,6 +307,41 @@ fn focus_event(focused: bool) -> iced::Event {
     } else {
         iced::window::Event::Unfocused
     })
+}
+
+#[test]
+fn closing_settings_returns_the_keyboard_to_the_terminal_alone() {
+    let mut f = fixture();
+    let main = f.main;
+    dispatch(&mut f.app, Message::WindowFocusChanged(main, true));
+    dispatch(&mut f.app, Message::OpenSettings);
+    assert!(!f.app.grid_has_focus(Some(main)));
+
+    let escape = ModalHostEvent::Dismissed(DismissCause::Escape);
+    let focused = focus_after(&mut f.app, Message::SettingsModalEvent(escape));
+
+    assert!(f.app.grid_has_focus(Some(main)));
+    assert_eq!(focused, None, "a control would take Space from the shell");
+}
+
+#[test]
+fn a_click_into_find_takes_the_keyboard_from_the_terminal() {
+    let mut f = fixture();
+    let main = f.main;
+    dispatch(&mut f.app, Message::WindowFocusChanged(main, true));
+    assert!(f.app.grid_has_focus(Some(main)));
+
+    let mut ui = iced_test::Simulator::with_size(
+        iced::Settings::default(),
+        iced::Size::new(1400.0, 900.0),
+        f.app.view_window(main),
+    );
+    ui.click(iced_test::selector::id(crate::find_field_id()))
+        .unwrap();
+    for message in ui.into_messages().collect::<Vec<_>>() {
+        dispatch(&mut f.app, message);
+    }
+    assert!(!f.app.grid_has_focus(Some(main)));
 }
 
 #[path = "window_input_tests/detached_tests.rs"]

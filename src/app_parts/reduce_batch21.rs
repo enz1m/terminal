@@ -23,10 +23,11 @@ impl App {
         self.save_preferences()
     }
     pub(crate) fn reduce21_select_settings_page_1(&mut self, page: String) -> Task<Message> {
-        if matches!(page.as_str(), "appearance" | "shortcuts") {
+        if matches!(
+            page.as_str(),
+            "appearance" | "profiles" | "shortcuts" | "about"
+        ) {
             self.settings_page = page;
-            self.settings_drilled_in = settings_surface::settings_dialog_nav(self)
-                == enzui_widgets::settings_dialog::SettingsNav::Stacked;
         }
 
         Task::none()

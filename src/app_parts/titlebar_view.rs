@@ -51,13 +51,13 @@ impl App {
             (
                 "pane.split-horizontal",
                 "columns-2",
-                self.shortcut_label("pane.split-horizontal"),
+                self.action_name("pane.split-horizontal"),
                 Message::NewPane,
             ),
             (
                 "pane.split-vertical",
                 "rows-2",
-                self.shortcut_label("pane.split-vertical"),
+                self.action_name("pane.split-vertical"),
                 Message::NewPaneDown,
             ),
         ]);
@@ -82,17 +82,5 @@ impl App {
                 ));
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn ids(app: &App) -> Vec<&'static str> {
-        app.titlebar_commands()
-            .into_iter()
-            .map(|(id, ..)| id)
-            .collect()
     }
 }

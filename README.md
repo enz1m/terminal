@@ -2,22 +2,20 @@
 
 Run local shells and SSH sessions in a native terminal. Built with [enzUI](https://github.com/enz1m/enzui).
 
+[Terminal on enzim.dev](https://enzim.dev/apps/terminal)
+
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Terminal — Local shell · light"></a><br><sub>Local shell · light</sub></td>
-    <td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="200" alt="Terminal — Local shell · dark"></a><br><sub>Local shell · dark</sub></td>
-    <td align="center"><a href="docs/screenshots/lavender.png"><img src="docs/screenshots/lavender.png" width="200" alt="Terminal — Split panes"></a><br><sub>Split panes</sub></td>
-    <td align="center"><a href="docs/screenshots/sage.png"><img src="docs/screenshots/sage.png" width="200" alt="Terminal — Preferences"></a><br><sub>Preferences</sub></td>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="390" alt="Terminal with two split panes, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="390" alt="Terminal with two split panes, dark"></a><br><sub>Dark</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/ember.png"><img src="docs/screenshots/ember.png" width="200" alt="Terminal — Command history"></a><br><sub>Command history</sub></td>
-    <td align="center"><a href="docs/screenshots/lagoon.png"><img src="docs/screenshots/lagoon.png" width="200" alt="Terminal — Find in terminal"></a><br><sub>Find in terminal</sub></td>
-    <td align="center"><a href="docs/screenshots/precision.png"><img src="docs/screenshots/precision.png" width="200" alt="Terminal — Session actions"></a><br><sub>Session actions</sub></td>
-    <td align="center"><a href="docs/screenshots/comfort.png"><img src="docs/screenshots/comfort.png" width="200" alt="Terminal — Sidebar hidden"></a><br><sub>Sidebar hidden</sub></td>
+    <td align="center"><a href="docs/screenshots/desktop-moss.webp"><img src="docs/screenshots/desktop-moss.webp" width="390" alt="Terminal beside Text, moss colours"></a><br><sub>Terminal beside Text, moss colours</sub></td>
+    <td align="center"><a href="docs/screenshots/desktop-dusk.webp"><img src="docs/screenshots/desktop-dusk.webp" width="390" alt="Terminal beside Text, dusk colours"></a><br><sub>Terminal beside Text, dusk colours</sub></td>
   </tr>
 </table>
 
-Click a screenshot to enlarge. Images use isolated example data and shared enzUI themes.
+Click a screenshot to enlarge. The screenshots show example data.
 
 ## Features
 

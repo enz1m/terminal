@@ -14,17 +14,8 @@ impl App {
             // so a mount-time claim would steal the first keystroke of every
             // session from the shell.
             .id(find_field_id())
-            .on_submit(Message::FindNext)
-            // Clearing the field ends the find: the highlights and the
-            // scroll override go with the query.
-            .on_clear(Message::CloseFind);
-        let on_canvas = self
-            .sessions
-            .get(self.active)
-            .is_none_or(|session| session.panes.len() <= 1);
-        if on_canvas {
-            search = search.palette(terminal_canvas_palette());
-        }
+            .on_submit(Message::FindNext);
+        search = search.palette(terminal_canvas_palette());
 
         // A closed find has no result status or navigation controls to expose.
         // Keeping the result row mounted while `results_open(false)` retained
@@ -70,36 +61,35 @@ impl App {
             // The results popover paints with the canvas palette like the
             // field; its text and buttons must resolve the same palette, or
             // "1 of 241" came out near-black on the dark popover.
-            let results: Element<'_, Message> = if on_canvas {
-                let mut canvas = self.enz_theme().clone();
-                canvas.palette = terminal_canvas_palette();
-                iced::widget::themer(Some(canvas.iced_theme()), results).into()
-            } else {
-                results
-            };
+            let mut canvas = self.enz_theme().clone();
+            canvas.palette = terminal_canvas_palette();
+            let results: Element<'_, Message> =
+                iced::widget::themer(Some(canvas.iced_theme()), results).into();
             search = search.results(results).results_open(true);
         }
-        search.into()
+        let origin = self.sessions.get(self.active).and_then(|session| {
+            let pane = session.panes.get(session.active_pane)?;
+            self.input_origin(&session.id, &pane.id)
+        });
+        match origin {
+            Some(origin) => crate::input_surface::find_field(search.into(), origin),
+            None => search.into(),
+        }
     }
 
     /// Keep session creation reachable when the sidebar is off screen.
     pub(crate) fn new_terminal_action_item(&self) -> TitlebarActionItem<'_, Message> {
-        let grouped = self
-            .sessions
-            .get(self.active)
-            .is_some_and(|session| session.panes.len() > 1);
         TitlebarActionItem::with_inline(
             Descriptor::new("session.new").pinned(),
             Action::new("session.new", Message::NewLocalFromTitlebar)
                 .with_label(crate::i18n::label("New local terminal"))
                 .with_icon(Icon::named("plus")),
             move |action, _| {
-                let mut button = enz_toolbar_icon("plus", action.message().clone())
-                    .label(action.label().to_owned())
+                let button = enz_toolbar_icon("plus", action.message().clone())
+                    .aria_label(action.label().to_owned())
+                    .tokens(titlebar_icon_tokens())
+                    .tooltip("")
                     .id(crate::focus_ids::new_local_titlebar_id(false));
-                if !grouped {
-                    button = button.tokens(titlebar_icon_tokens());
-                }
                 button.into()
             },
         )

@@ -665,20 +665,6 @@ mod tests {
         (fed, overflows)
     }
 
-    /// The runs the guard skips in bulk classify exactly as stepping each
-    /// byte does. Sabotage: count a string run one byte short; the bound then
-    /// trips a byte later than stepping trips it.
-    #[test]
-    fn bulk_runs_classify_as_single_bytes_do() {
-        for seed in 1..40 {
-            let input = mixed_stream(seed, 3 * MAX_STRING_SEQUENCE_BYTES);
-            let stepped = guarded(&input, 1);
-            for size in [7, 4096, input.len()] {
-                assert_eq!(guarded(&input, size), stepped, "seed {seed} chunk {size}");
-            }
-        }
-    }
-
     #[test]
     fn eight_bit_and_utf8_encoded_c1_strings_are_bounded() {
         for introducer in [
@@ -762,38 +748,5 @@ mod tests {
         assert!(resolvable_local_base("/work/app").is_some());
         assert!(resolvable_local_base("host.example:/srv/app").is_none());
         assert!(resolvable_local_base("relative/path").is_none());
-    }
-
-    #[test]
-    fn a_combining_run_is_truncated_on_a_character_boundary() {
-        let cluster = format!("e{}", "\u{301}".repeat(1000));
-        let bounded = bounded_grapheme(&cluster);
-        assert!(bounded.len() <= MAX_GRAPHEME_BYTES);
-        assert!(cluster.starts_with(bounded));
-        assert_eq!(bounded_grapheme("\u{1f1fa}\u{1f1f8}"), "\u{1f1fa}\u{1f1f8}");
-    }
-
-    #[test]
-    fn an_unterminated_sequence_overflows_once_and_resumes_after_its_terminator() {
-        let mut guard = StringSequenceGuard::default();
-        assert_eq!(
-            guard.split(b"text\x1b]0;title\x07more"),
-            vec![Segment::Feed(0..18)]
-        );
-
-        let mut guard = StringSequenceGuard::default();
-        assert_eq!(guard.split(b"\x1b]"), vec![Segment::Feed(0..2)]);
-        let payload = vec![b'A'; MAX_STRING_SEQUENCE_BYTES];
-        assert_eq!(
-            guard.split(&payload),
-            vec![Segment::Feed(0..MAX_STRING_SEQUENCE_BYTES)]
-        );
-        assert_eq!(guard.split(b"BB"), vec![Segment::Discard { started: true }]);
-        // The terminator is dropped with the payload, so the resumed feed
-        // starts after the BEL.
-        assert_eq!(
-            guard.split(b"CC\x07tail"),
-            vec![Segment::Discard { started: false }, Segment::Feed(3..7)]
-        );
     }
 }

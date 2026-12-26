@@ -6,13 +6,7 @@ impl App {
     pub(crate) fn shell_composition(&self) -> Element<'_, Message> {
         let enz = self.enz_theme();
         let mut tokens = shell_tokens(enz);
-        if self
-            .sessions
-            .get(self.active)
-            .is_none_or(|session| session.panes.len() <= 1)
-            && self.effective_presentation()
-                != enzui_widgets::nav_split::SidebarPresentation::Inline
-        {
+        if self.effective_presentation() != enzui_widgets::nav_split::SidebarPresentation::Inline {
             tokens = tokens.toggle_icon_tokens(titlebar_icon_tokens());
         }
         let mut builder = enz_app_shell(|| self.content())

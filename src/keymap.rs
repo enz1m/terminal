@@ -145,22 +145,3 @@ fn named_to_bytes(named: Named, mods: Modifiers, application: bool) -> Option<Ve
     };
     Some(meta(bytes, mods))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use iced::keyboard::key::Key;
-
-    fn ch(s: &str) -> Key {
-        Key::Character(s.into())
-    }
-
-    fn event_bytes(
-        key: &Key,
-        modified_key: &Key,
-        text: Option<&str>,
-        mods: Modifiers,
-    ) -> Option<Vec<u8>> {
-        key_to_pty_bytes(&terminal_input_key(key, modified_key, text, mods), mods)
-    }
-}

@@ -111,13 +111,13 @@ impl App {
                 let actions = row![
                     enz_toolbar_icon("pencil", Message::OpenSshEditForm(i))
                         .id(derive_id(SAVED_HOST_EDIT_ID_PREFIX, &host.id))
-                        .aria_label(edit.clone())
-                        .tooltip(edit)
+                        .aria_label(edit)
+                        .tooltip("")
                         .into_element(),
                     enz_toolbar_icon("trash-2", Message::DeleteSshHost(i))
                         .id(derive_id(SAVED_HOST_DELETE_ID_PREFIX, &host.id))
-                        .aria_label(delete.clone())
-                        .tooltip(delete)
+                        .aria_label(delete)
+                        .tooltip("")
                         .into_element(),
                     connect_arrow(),
                 ]

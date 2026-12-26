@@ -4,6 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AboutLink(enzui_widgets::about_dialog::AboutLink),
     PaneInput(operation_origin::OperationOrigin, Box<Message>),
     PanePointer(
         operation_origin::OperationOrigin,
@@ -364,6 +365,8 @@ pub(crate) enum Message {
     FocusNext,
     FocusPrevious,
     /// Settings edits — actually consumed.
+    /// Toggles the menu of the settings row with this title, or closes the open one.
+    SettingsMenu(Option<&'static str>),
     SetColorScheme(String),
     /// Set the real logical-pixel terminal font size from the bounded stepper.
     SetFontSizePx(i32),
@@ -462,9 +465,8 @@ pub(crate) enum Message {
     // ---- Appearance and shortcut settings -------------------------------
     /// Reset all appearance settings to defaults.
     ResetAppearance,
-    /// Responsive Settings page navigation and narrow-stack Back route.
+    /// Show another Settings page.
     SelectSettingsPage(String),
-    SettingsBack,
     /// Shared shortcut capture/reset events.
     EditShortcut(EditableShortcutsEvent),
     /// Completion of the off-thread atomic preferences save.

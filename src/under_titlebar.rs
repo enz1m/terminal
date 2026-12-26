@@ -39,25 +39,3 @@ impl App {
             .clamp(0.0, f32::from(u16::MAX)) as u16
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::grid_view::GridPointerTarget;
-    use crate::model::{LineTone, TranscriptLine, TranscriptRow};
-
-    #[derive(Clone, Debug, PartialEq)]
-    enum Probe {
-        Pressed(GridPointerTarget),
-        Other,
-        Fit(u16),
-    }
-
-    fn row(text: &str) -> TranscriptRow {
-        TranscriptRow::new(TranscriptLine::monochrome(
-            text,
-            text,
-            LineTone::Default,
-            false,
-        ))
-    }
-}

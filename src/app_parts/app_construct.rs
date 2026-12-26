@@ -137,7 +137,6 @@ impl App {
         let persisted_sessions = persisted_sessions.into_value();
         let settings = persisted.settings;
         let sidebar = settings.sidebar_preference();
-        let local_profile_draft = settings.active_local_profile().cloned().unwrap_or_default();
         let shortcuts = EditableShortcutCatalog::from_overrides(
             Self::shortcut_defaults(),
             persisted.shortcut_overrides,
@@ -203,8 +202,7 @@ impl App {
             #[cfg(feature = "native-invalidation-acceptance")]
             native_acceptance: native_invalidation::NativeAcceptance::from_env(),
             settings_page: "appearance".into(),
-            settings_drilled_in: false,
-            local_profile_draft,
+            profile_window: None,
             shortcut_armed: None,
             shortcut_feedback: None,
             nav_split: NavSplitState {
@@ -252,6 +250,7 @@ impl App {
             last_pty_resize: None,
             settings_open: false,
             settings_presentation: ModalPresentation::default(),
+            settings_menu: None,
             settings_focus: None,
             ssh_manager_open: false,
             ssh_manager_focus: None,

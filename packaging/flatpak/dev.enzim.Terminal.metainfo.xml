@@ -29,6 +29,17 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.24" date="2026-12-23">
+      <description><p>The Terminal's content has rounded corners that match the window.</p></description>
+    </release>
+    <release version="0.1.23" date="2026-12-23">
+      <description><p>Find takes the keyboard when you click it, closes with Escape and gives the keyboard back. Pick a local profile from a list. The window menu shows shortcuts in their own column. Settings choices are simple menus. Settings has a sidebar with its pages. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
+    </release>
+    <release version="0.1.22" date="2026-12-22">
+      <description><p>The sidebar is now the only list of sessions, so the tab bar in the title bar is gone. The terminal stays dark in Light mode.</p></description>
+    </release>
+    <release version="0.1.21" date="2026-12-20"><description><p>Open About in Settings to see the app version, licence, website and source code.</p></description></release>
+    <release version="0.1.20" date="2026-12-20"><description><p>The terminal pane now follows the window corners for a more even border.</p></description></release>
     <release version="0.1.19" date="2026-12-16"><description><p>Screen readers can now see and read the app.</p></description></release>
     <release version="0.1.18" date="2026-12-16"><description><p>The app command is now enzim-terminal, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.17" date="2026-12-15"><description><p>The app ID is now dev.enzim.Terminal.</p></description></release>
@@ -92,7 +103,12 @@
   <url type="bugtracker">https://github.com/enz1m/terminal/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/terminal/fdd8df13bd0206db140f742b82c82026edb5c042/docs/screenshots/basic-dark.png</image>
+      <caption>Terminal with two split panes</caption>
+      <image>https://raw.githubusercontent.com/enz1m/terminal/0f5b1ca52dd36985d46db000e898b7e29a1f1791/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Terminal in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/terminal/0f5b1ca52dd36985d46db000e898b7e29a1f1791/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
 </component>

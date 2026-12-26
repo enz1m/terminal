@@ -355,6 +355,9 @@ impl App {
             }
             Message::FocusNext => return self.reduce20_focus_next_0(),
             Message::FocusPrevious => return self.reduce20_focus_previous_1(),
+            Message::SettingsMenu(menu) => {
+                self.settings_menu = menu.filter(|_| self.settings_menu != menu);
+            }
             Message::SetColorScheme(id) => return self.reduce20_set_color_scheme_2(id),
             Message::SetFontSizePx(px) => return self.reduce20_set_font_size_px_3(px),
             Message::LocalProfile(action) => return self.change_local_profile(action),
@@ -364,8 +367,11 @@ impl App {
 
             // ---- Appearance and shortcut settings -------------------------
             Message::ResetAppearance => return self.reduce21_reset_appearance_0(),
+            Message::AboutLink(link) => {
+                link.open();
+                return Task::none();
+            }
             Message::SelectSettingsPage(page) => return self.reduce21_select_settings_page_1(page),
-            Message::SettingsBack => self.settings_drilled_in = false,
             Message::EditShortcut(event) => return self.reduce22_edit_shortcut_0(event),
             Message::StartupPreferences(value) => return self.startup_preferences(value),
             Message::StartupSessions(value) => return self.startup_sessions(value),

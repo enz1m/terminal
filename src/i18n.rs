@@ -4,27 +4,21 @@ use enzui_core::localization::{
 };
 use std::sync::OnceLock;
 
+include!(concat!(env!("OUT_DIR"), "/embedded_locales.rs"));
+
 fn catalog() -> Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
     CATALOG
         .get_or_init(|| {
             let mut builder = CatalogBuilder::new();
-            for (locale, resource) in [
-                ("en-US", include_str!("../assets/locales/en-US.ftl")),
-                ("en-GB", include_str!("../assets/locales/en-GB.ftl")),
-                ("de", include_str!("../assets/locales/de.ftl")),
-                ("es", include_str!("../assets/locales/es.ftl")),
-                ("fr", include_str!("../assets/locales/fr.ftl")),
-                ("hu", include_str!("../assets/locales/hu.ftl")),
-                ("it", include_str!("../assets/locales/it.ftl")),
-                ("nl", include_str!("../assets/locales/nl.ftl")),
-                ("pl", include_str!("../assets/locales/pl.ftl")),
-                ("pt-BR", include_str!("../assets/locales/pt-BR.ftl")),
-                ("sv", include_str!("../assets/locales/sv.ftl")),
-            ] {
-                builder
-                    .add_resource(locale, resource)
-                    .expect("valid bundled translations");
+            for (locale, resource) in EMBEDDED_LOCALES {
+                if locale == "en-US" {
+                    builder
+                        .add_resource(locale, resource)
+                        .expect("valid English catalog");
+                } else if let Err(error) = builder.add_resource(locale, resource) {
+                    eprintln!("warning: skipping invalid locale {locale:?}: {error}");
+                }
             }
             builder.build()
         })
@@ -124,17 +118,9 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Close pane", "app-close-pane-7fa0f9"),
     ("Close all tabs?", "app-close-all-tabs"),
     ("Local profiles", "app-local-profiles"),
-    ("Saved profiles", "app-saved-local-profiles"),
-    ("Profile name", "app-local-profile-name"),
-    ("Monospace font family", "app-local-profile-font"),
-    ("Starting directory", "app-local-profile-directory"),
     ("Command", "app-local-profile-command"),
     ("Default shell", "app-local-profile-default"),
-    ("Leave Command blank to start your shell.", "app-local-profile-command-help"),
-    ("Use short, single-line values and an absolute starting directory.", "app-local-profile-invalid"),
-    ("Save and use", "app-local-profile-save"),
     ("Remove", "app-local-profile-remove"),
-    ("Use default shell", "app-local-profile-use-default"),
     ("Closing this window ends its terminal sessions.", "app-close-all-tabs-detail"),
     ("Close running command?", "app-close-running-command-5b66b3"),
     ("Close selected pane", "app-close-selected-pane-14ca42"),
@@ -319,7 +305,7 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Saving is blocked to protect existing saved data", "app-saving-is-blocked-to-protect-existing-saved-data-b47fe4"),
     ("Saving is busy; this change has not been written yet.", "app-saving-is-busy-this-change-has-not-been-written-yet-1fbe92"),
     ("Saving stopped before this change was written.", "app-saving-stopped-before-this-change-was-written-423127"),
-    ("Scrollback lines ({} – {})", "app-scrollback-lines-84bdec"),
+    ("Scrollback lines", "app-scrollback-lines"),
     ("Secret Service denied access.", "app-secret-service-denied-access-c6b256"),
     ("Secret Service did not complete the operation.", "app-secret-service-did-not-complete-the-operation-a1edd7"),
     ("Secret Service is unavailable.", "app-secret-service-is-unavailable-f1868a"),
@@ -413,6 +399,27 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Waiting for the system keyring…", "app-waiting-for-the-system-keyring-c0cf76"),
     ("e.g. ubuntu", "app-e-g-ubuntu-609eda"),
     ("Secure output removal is pending.", "app-secure-output-removal-is-pending-73c10e"),
+    ("Starts {command}", "app-local-profile-starts"),
+    ("Your usual shell", "app-local-profile-usual-shell"),
+    ("Remove {name}?", "app-local-profile-remove-question"),
+    ("Open terminals keep running.", "app-local-profile-remove-note"),
+    ("Edit {name}", "app-local-profile-edit-named"),
+    ("Remove {name}", "app-local-profile-remove-named"),
+    ("Add profile…", "app-local-profile-add"),
+    ("Remove a profile to add another.", "app-local-profile-full"),
+    ("New terminals open with the selected profile.", "app-local-profile-about"),
+    ("Name", "app-local-profile-name-label"),
+    ("Folder", "app-local-profile-folder-label"),
+    ("The current folder", "app-local-profile-folder-hint"),
+    ("Font", "app-local-profile-font-label"),
+    ("Same as the desktop", "app-local-profile-font-hint"),
+    ("This is too long.", "app-local-profile-too-long"),
+    ("Another profile has this name.", "app-local-profile-name-taken"),
+    ("Start with / or ~/.", "app-local-profile-folder-relative"),
+    ("Every terminal uses it while the profile is selected.", "app-local-profile-font-note"),
+    ("Edit profile", "app-local-profile-edit-title"),
+    ("New profile", "app-local-profile-new-title"),
+    ("Save", "app-local-profile-save-short"),
 ];
 
 #[cfg(test)]

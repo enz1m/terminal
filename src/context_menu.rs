@@ -72,16 +72,6 @@ use iced::Point;
 
 use crate::App;
 
-/// Width of the menu surface, in px.
-///
-/// Documented exception: no matching `SizingTokens` rung. A context menu's
-/// width is driven by its own longest label (`Re-dock tab`) plus the icon
-/// gutter, not by a scale rung: `SizingTokens` has sidebar (260), dialog
-/// (360/460/640) and container (480+) widths, none of which describe a popover
-/// this narrow. 200 is the hug floor the sibling enzim-music and enzim-remote use
-/// for the same surface.
-pub(crate) const MENU_WIDTH: f32 = 200.0;
-
 /// Dense row height for this eleven-command menu. At the smallest supported
 /// 320 px viewport, eleven rows, three separators and surface padding total
 /// 287 px, leaving the context host's 8 px edge clearance on both sides.

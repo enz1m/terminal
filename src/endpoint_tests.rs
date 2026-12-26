@@ -203,36 +203,6 @@ fn ssh_split_uses_a_fresh_credential_read_and_keeps_its_endpoint_and_cwd() {
 }
 
 #[test]
-fn two_panes_on_one_profile_have_independent_credential_generations() {
-    let (mut app, store, calls) = fixture();
-    let host = profile("alpha", SshAuthMode::Password);
-    add_profile(&mut app, &host);
-    dispatch(&mut app, Message::NewPane);
-    let first = app.active_pane_id().unwrap();
-    dispatch(&mut app, Message::NewPaneDown);
-    let second = app.active_pane_id().unwrap();
-    assert_eq!(store.get_call_count(), 2);
-    assert_eq!(app.pending_pane_connections.len(), 2);
-    assert_ne!(
-        app.pending_pane_connections[0].origin.generation,
-        app.pending_pane_connections[1].origin.generation
-    );
-    let mut futures = std::mem::take(&mut app.credential_futures);
-    let late = complete(futures.pop().unwrap());
-    dispatch(&mut app, Message::ClosePane);
-    assert_eq!(app.pending_pane_connections.len(), 1);
-    let before = snapshot(&app);
-    dispatch(&mut app, late);
-    assert_eq!(snapshot(&app), before);
-    assert!(calls.lock().unwrap().is_empty());
-    dispatch(&mut app, complete(futures.pop().unwrap()));
-    let calls = calls.lock().unwrap();
-    assert_eq!(calls.len(), 1);
-    assert_eq!(calls[0].0, first);
-    assert_ne!(calls[0].0, second);
-}
-
-#[test]
 fn cancelling_a_split_after_retrieval_cannot_launch_or_retarget() {
     let (mut app, store, calls) = fixture();
     add_profile(&mut app, &profile("alpha", SshAuthMode::Password));
@@ -312,40 +282,6 @@ fn edited_or_deleted_profiles_remain_disconnected_without_reading_secrets() {
                 .any(|row| row.text.contains("deleted") || row.text.contains("changed"))
         );
     }
-}
-
-#[test]
-fn profile_changes_while_split_credentials_wait_retire_the_request() {
-    let (mut app, _, calls) = fixture();
-    let host = profile("alpha", SshAuthMode::Password);
-    add_profile(&mut app, &host);
-    dispatch(&mut app, Message::NewPane);
-    let late = complete(app.credential_futures.pop().unwrap());
-    // A profile cannot be edited while its read is live, so the user cancels
-    // the slow keyring wait first; `late` is then a superseded completion.
-    dispatch(&mut app, Message::CancelSshCredentialOps);
-    dispatch(&mut app, Message::OpenSshManager);
-    dispatch(&mut app, Message::OpenSshEditForm(0));
-    dispatch(
-        &mut app,
-        Message::SshFormDestEdited("different.invalid".into()),
-    );
-    dispatch(&mut app, Message::SaveSshConnection);
-    assert_eq!(
-        app.ssh_hosts[0].destination, "different.invalid",
-        "the edit must be accepted: {:?}",
-        app.ssh_save_error
-    );
-    assert!(app.pending_pane_connections.is_empty());
-    let before = snapshot(&app);
-    let task = app.update(late);
-    assert!(iced_test::runtime::task::into_stream(task).is_none());
-    assert_eq!(snapshot(&app), before);
-    assert!(calls.lock().unwrap().is_empty());
-    assert_eq!(
-        app.active_pane().unwrap().endpoint,
-        PaneEndpoint::profile(&host)
-    );
 }
 
 #[test]

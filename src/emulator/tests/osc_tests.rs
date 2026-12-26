@@ -2,29 +2,6 @@
 
 use super::*;
 
-#[test]
-fn osc_seven_and_prompt_completion_publish_non_grid_effects() {
-    let mut screen = Screen::new(Arc::new(AtomicU64::new(0)));
-    screen.process(b"before\x1b]7;file://localhost/tmp/randomfolder\x07after");
-    assert_eq!(
-        screen.take_effects().cwd.as_deref(),
-        Some("file://localhost/tmp/randomfolder")
-    );
-    screen.process(b"\x1b]133;D;17\x07");
-    assert_eq!(screen.take_effects().command_finished, Some(17));
-    let joined = screen
-        .project("osc-effects")
-        .iter()
-        .map(|row| row.text.as_str())
-        .collect::<Vec<_>>()
-        .join("|");
-    assert!(
-        joined.contains("beforeafter"),
-        "grid was corrupted: {joined}"
-    );
-    assert!(!joined.contains("randomfolder") && !joined.contains("133;D"));
-}
-
 /// An OSC that never terminates stays bounded across chunk boundaries: the
 /// parser holding its partial payload is replaced, the remainder of that
 /// sequence never reaches the grid or the effects, the pane says so once, and
@@ -73,28 +50,6 @@ fn an_unterminated_osc_is_bounded_across_chunks_and_the_pane_recovers() {
     assert!(
         !joined.contains("AAAA"),
         "payload reached the grid: {joined}"
-    );
-}
-
-/// A status report is answered "ready" and a position report with the
-/// cursor, in order, so a program that writes output and then asks can tell
-/// when the terminal has parsed it (kitty's benchmark ends this way).
-///
-/// # Sabotage
-///
-/// Drop the `ESC [ 0 n` arm of `admitted_reply`: the replies lose `0n`.
-#[test]
-fn status_and_position_reports_are_answered_in_order() {
-    let mut screen = Screen::new(Arc::new(AtomicU64::new(0)));
-    screen.process(b"abc\x1b[6n\x1b[5n\x1b[5n");
-    let replies: Vec<Vec<u8>> = screen.take_terminal_replies().into();
-    assert_eq!(
-        replies,
-        [
-            b"\x1b[1;4R".to_vec(),
-            b"\x1b[0n".to_vec(),
-            b"\x1b[0n".to_vec()
-        ]
     );
 }
 

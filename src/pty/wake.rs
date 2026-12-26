@@ -363,16 +363,3 @@ where
         }
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    struct CountingWaker(AtomicU64);
-
-    impl std::task::Wake for CountingWaker {
-        fn wake(self: Arc<Self>) {
-            self.0.fetch_add(1, Ordering::SeqCst);
-        }
-    }
-}
