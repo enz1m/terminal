@@ -58,10 +58,9 @@ impl App {
                 "app.settings" => "overlay.settings",
                 id => id,
             });
-            let tooltip = match (&shortcut, icon) {
-                (_, "settings") => String::new(),
-                (Some(shortcut), _) => format!("{label} ({shortcut})"),
-                (None, _) => label.clone(),
+            let tooltip = match &shortcut {
+                Some(shortcut) => format!("{label} ({shortcut})"),
+                None => label.clone(),
             };
             let mut action = Action::new(id, msg.clone())
                 .with_label(label.clone())

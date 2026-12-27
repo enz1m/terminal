@@ -88,7 +88,6 @@ impl App {
                 let button = enz_toolbar_icon("plus", action.message().clone())
                     .aria_label(action.label().to_owned())
                     .tokens(titlebar_icon_tokens())
-                    .tooltip("")
                     .id(crate::focus_ids::new_local_titlebar_id(false));
                 button.into()
             },
