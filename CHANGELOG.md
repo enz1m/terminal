@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.27 — 2026-12-28
+
+- The warning when you close Terminal tells you about open sessions.
+
 ## 0.1.26 — 2026-12-26
 
 - In full screen, the app reaches every edge of the screen.
