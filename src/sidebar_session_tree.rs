@@ -302,12 +302,17 @@ pub(crate) fn sidebar_session_tree(
                 // value would otherwise borrow a per-frame local.
                 // Edited in place where the title stood: no field box
                 // inside the row's own surface.
-                return enz_text_field_owned("", "Tab name", draft, Message::SessionRenameEdited)
-                    .variant(enzui_widgets::FieldVariant::Inline)
-                    .on_submit(Message::CommitSessionRename)
-                    .aria_label(crate::i18n::label("Tab name"))
-                    .id(crate::focus_ids::session_rename_field_id())
-                    .into_element();
+                return enz_text_field_owned(
+                    "",
+                    "Session name",
+                    draft,
+                    Message::SessionRenameEdited,
+                )
+                .variant(enzui_widgets::FieldVariant::Inline)
+                .on_submit(Message::CommitSessionRename)
+                .aria_label(crate::i18n::label("Session name"))
+                .id(crate::focus_ids::session_rename_field_id())
+                .into_element();
             }
             session_row_body_owned(snap, &sp)
         })

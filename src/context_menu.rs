@@ -212,16 +212,16 @@ impl RowKind {
         match self {
             RowKind::TogglePin => {
                 if pinned {
-                    crate::i18n::label("Unpin tab")
+                    crate::i18n::label("Unpin session")
                 } else {
-                    crate::i18n::label("Pin tab")
+                    crate::i18n::label("Pin session")
                 }
             }
             RowKind::ToggleDetach => {
                 if detached {
-                    crate::i18n::label("Re-dock tab")
+                    crate::i18n::label("Re-dock session")
                 } else {
-                    crate::i18n::label("Detach tab")
+                    crate::i18n::label("Detach session")
                 }
             }
             RowKind::Rename => crate::i18n::label("Rename"),
@@ -229,7 +229,7 @@ impl RowKind {
             RowKind::MoveDown => crate::i18n::label("Move down"),
             RowKind::GroupInto(edge) => edge.label(),
             RowKind::Ungroup => crate::i18n::label("Ungroup"),
-            RowKind::Close => crate::i18n::label("Close tab"),
+            RowKind::Close => crate::i18n::label("Close session"),
         }
     }
 

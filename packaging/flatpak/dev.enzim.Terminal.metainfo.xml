@@ -6,7 +6,7 @@
   <name>Terminal</name>
   <summary>Run commands in a secure terminal</summary>
   <description>
-    <p>Use tabs and splits to organize shell and SSH sessions. In the Flatpak, local commands run inside the sandbox using the packaged shell and tools.</p>
+    <p>Organize shell and SSH sessions in the sidebar and in splits. In the Flatpak, local commands run inside the sandbox using the packaged shell and tools.</p>
   </description>
   <launchable type="desktop-id">dev.enzim.Terminal.desktop</launchable>
   <provides>

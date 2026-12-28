@@ -327,7 +327,7 @@ impl GroupError {
                 "Pane limit reached: at most 8 terminal surfaces can be rendered."
             }
             GroupError::SourceDetached => {
-                "Re-dock the detached tab before grouping it into another session."
+                "Re-dock the detached session before grouping it with another session."
             }
         }
     }

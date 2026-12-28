@@ -51,9 +51,9 @@ pub(crate) fn visible_command(command: &str) -> String {
 impl App {
     /// Build the command-history overlay.
     ///
-    /// "Per-tab command history" — each session (tab) has its own
-    /// `in_app_history`, not a global list. This is a real behavioural
-    /// difference (tested by `two_tabs_have_independent_history`).
+    /// Each session has its own `in_app_history`, not a global list.
+    /// This is a real behavioural difference (tested by
+    /// `two_tabs_have_independent_history`).
     ///
     /// The row list is a viewport-bounded virtual list. See the row
     /// branch below for why, and `history_viewport_height` for the height.
@@ -75,7 +75,7 @@ impl App {
 
         let mut content = iced::widget::column![
             iced::widget::row![
-                enz_text(crate::i18n::label("Per-tab command history"))
+                enz_text(crate::i18n::label("Command history for this session"))
                     .size(TextSize::Footnote)
                     .tone(TextTone::Default),
                 Space::new().width(Length::Fill).height(0.0),
