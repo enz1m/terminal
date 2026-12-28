@@ -3,7 +3,7 @@
 use super::*;
 
 const RUNNING_CLOSE_TITLE: &str = "Close running command?";
-const TABS_CLOSE_TITLE: &str = "Close all tabs?";
+const TABS_CLOSE_TITLE: &str = "Close all sessions?";
 const TABS_CLOSE_BODY: &str = "Closing this window ends its terminal sessions.";
 const RUNNING_CLOSE_BODY: &str = "Closing ends the command running in this terminal. Programs started with nohup, setsid or disown keep running.";
 

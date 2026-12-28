@@ -116,7 +116,7 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Close find", "app-close-find-eb903c"),
     ("Close focused pane", "app-close-focused-pane-b4106d"),
     ("Close pane", "app-close-pane-7fa0f9"),
-    ("Close all tabs?", "app-close-all-tabs"),
+    ("Close all sessions?", "app-close-all-tabs"),
     ("Local profiles", "app-local-profiles"),
     ("Command", "app-local-profile-command"),
     ("Default shell", "app-local-profile-default"),
