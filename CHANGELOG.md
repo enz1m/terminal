@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.28
+
+- Terminal now says “session” instead of “tab” in menus, shortcuts and command history.
+
 ## 0.1.27 — 2026-12-28
 
 - The warning when you close Terminal tells you about open sessions.
