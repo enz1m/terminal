@@ -30,12 +30,12 @@ impl App {
         #[cfg(test)]
         if !effects.commands_started.is_empty() {
             for command in effects.commands_started {
-                session.in_app_history.record(command);
+                sidebar_dirty |= session.in_app_history.record(command);
             }
             if let Some(pane) = session.panes.get_mut(pane_index) {
                 pane.status = SessionStatus::Running;
             }
-            sidebar_dirty = session.status != SessionStatus::Running;
+            sidebar_dirty |= session.status != SessionStatus::Running;
             session.status = SessionStatus::Running;
         }
         if let Some(title) = effects.title {

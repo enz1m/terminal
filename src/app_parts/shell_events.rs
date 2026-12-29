@@ -25,6 +25,7 @@ impl App {
             let unavailable = matches!(&event, ShellEvent::Unavailable);
             match &event {
                 ShellEvent::Started { .. } => {
+                    dirty = true;
                     session.panes[pane_index].status = SessionStatus::Running;
                     session.status = SessionStatus::Running;
                 }

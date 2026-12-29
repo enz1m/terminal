@@ -71,10 +71,13 @@ impl App {
             .iter()
             .enumerate()
             .map(|(index, session)| {
-                SidebarSessionSnapshot::from_session(session)
-                    .window_focused(self.session_is_focused(index))
-                    .in_own_window(self.in_own_window(index))
-                    .branch(self.session_branch(session))
+                SidebarSessionSnapshot::from_session(
+                    session,
+                    self.title_overrides.contains(&session.id),
+                )
+                .window_focused(self.session_is_focused(index))
+                .in_own_window(self.in_own_window(index))
+                .branch(self.session_branch(session))
             })
             .collect();
         let active_id: Option<String> = self.sessions.get(self.active).map(|s| s.id.clone());
@@ -111,10 +114,13 @@ impl App {
             .iter()
             .enumerate()
             .map(|(index, session)| {
-                SidebarSessionSnapshot::from_session(session)
-                    .window_focused(self.session_is_focused(index))
-                    .in_own_window(self.in_own_window(index))
-                    .branch(self.session_branch(session))
+                SidebarSessionSnapshot::from_session(
+                    session,
+                    self.title_overrides.contains(&session.id),
+                )
+                .window_focused(self.session_is_focused(index))
+                .in_own_window(self.in_own_window(index))
+                .branch(self.session_branch(session))
             })
             .collect();
         let active_id: Option<String> = self.sessions.get(self.active).map(|s| s.id.clone());

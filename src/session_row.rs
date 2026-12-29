@@ -638,10 +638,25 @@ pub(crate) fn snapshot_accessible_label(snap: &SidebarSessionSnapshot) -> String
 
 impl SidebarSessionSnapshot {
     /// Extract the sidebar-visible data from a full session.
-    pub(crate) fn from_session(s: &Session) -> Self {
+    pub(crate) fn from_session(s: &Session, renamed: bool) -> Self {
+        let local = s.kind == crate::model::SessionKind::Local && s.group_members.is_empty();
+        let title = if renamed || !local {
+            s.title.clone()
+        } else {
+            s.in_app_history
+                .newest_first(0)
+                .map(|item| {
+                    item.command
+                        .split_whitespace()
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                })
+                .filter(|command| !command.is_empty())
+                .unwrap_or_else(|| crate::i18n::text("New session"))
+        };
         Self {
             id: s.id.clone(),
-            title: s.title.clone(),
+            title,
             kind: s.kind,
             status: s.status,
             window_focused: false,
@@ -649,18 +664,22 @@ impl SidebarSessionSnapshot {
             detached: s.detached,
             in_own_window: false,
             branch: None,
-            // A grouped row has no single honest working directory. Showing
-            // the focused pane's cwd made the sidebar claim that location for
-            // every terminal in the group. Replace it with topology metadata;
-            // ordinary rows keep their live cwd unchanged.
-            // A grouped row has no single honest working directory. Showing
-            // the focused pane's cwd made the sidebar claim that location for
-            // every terminal in the group. Replace it with topology metadata;
-            // ordinary rows keep their live cwd unchanged.
             cwd: if s.group_members.is_empty() {
                 s.panes
                     .get(s.active_pane)
-                    .map(|p| p.cwd.clone())
+                    .map(|p| {
+                        let path = std::path::Path::new(&p.cwd);
+                        if !local {
+                            return p.cwd.clone();
+                        }
+                        if std::env::var_os("HOME").as_deref() == Some(path.as_os_str()) {
+                            return crate::i18n::text("Home");
+                        }
+                        path.file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or(&p.cwd)
+                            .to_owned()
+                    })
                     .unwrap_or_default()
             } else {
                 format!("{} terminals grouped", s.panes.len())
