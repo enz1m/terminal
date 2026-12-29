@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.29
+
+- Local tabs show the last command you ran. Tabs you rename keep their names.
+
 ## 0.1.28
 
 - Terminal now says “session” instead of “tab” in menus, shortcuts and command history.
