@@ -29,6 +29,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.30" date="2026-12-30">
+      <description><p>The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.</p></description>
+    </release>
     <release version="0.1.29" date="2026-12-29">
       <description><p>Local tabs show the last command you ran. Tabs you rename keep their names.</p></description>
     </release>
