@@ -13,6 +13,7 @@ fn invocation(function_id: &str, arguments: Value) -> Invocation {
         },
         deadline_unix_ms: 0,
         idempotency_key: None,
+        approved_subject: None,
     }
 }
 
