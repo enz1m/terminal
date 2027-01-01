@@ -38,6 +38,9 @@
     <name>enzUI contributors</name>
   </developer>
   <releases>
+    <release version="0.1.31" date="2027-01-01">
+      <description><p>Menus and controls follow your desktop appearance more closely.</p></description>
+    </release>
     <release version="0.1.30" date="2026-12-30">
       <description><p>The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.</p></description>
     </release>

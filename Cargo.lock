@@ -1002,7 +1002,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-terminal"
-version = "0.1.30"
+version = "0.1.31"
 dependencies = [
  "alacritty_terminal",
  "enzui-agent",
